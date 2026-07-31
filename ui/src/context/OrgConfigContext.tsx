@@ -3,8 +3,8 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import { client } from '@/client/client.gen';
-import { getCurrentOrganizationContextApiV1OrganizationsContextGet, getPreferencesApiV1OrganizationsPreferencesGet, getUserConfigurationsApiV1UserConfigurationsUserGet } from '@/client/sdk.gen';
-import type { OrganizationContextResponse, OrganizationPreferences, UserConfigurationRequestResponseSchema } from '@/client/types.gen';
+import { getCurrentOrganizationContextApiV1OrganizationsContextGet, getPreferencesApiV1OrganizationsPreferencesGet, getProfileApiV1UserProfileGet, getUserConfigurationsApiV1UserConfigurationsUserGet } from '@/client/sdk.gen';
+import type { OrganizationContextResponse, OrganizationPreferences, ProfileResponse, UserConfigurationRequestResponseSchema } from '@/client/types.gen';
 import { setupAuthInterceptor } from '@/lib/apiClient';
 import { detailFromError } from '@/lib/apiError';
 import type { AuthUser } from '@/lib/auth';
@@ -28,6 +28,19 @@ interface OrgConfigContextType {
     refreshConfig: () => Promise<void>;
     permissions: TeamPermission[];
     user: AuthUser | null;
+    /**
+     * The signed-in user's Dograh profile: names, email, and what they may do.
+     * Distinct from `user`, which is whatever shape the auth provider returns.
+     */
+    profile: ProfileResponse | null;
+    /**
+     * Global admin. Backed by users.is_superuser and enforced server-side by the
+     * get_superuser dependency, so this is only about what to render.
+     *
+     * Do NOT use `permissions` for this: it is hardcoded to [{id:'admin'}] in
+     * local mode (see fetchPermissions below) and the backend never validates it.
+     */
+    isSuperuser: boolean;
     organizationPricing: OrganizationPricing | null;
     organizationPreferences: OrganizationPreferences | null;
     externalPbxIntegrationsEnabled: boolean;
@@ -57,6 +70,7 @@ export function OrgConfigProvider({ children }: { children: ReactNode }) {
     const [organizationPricing, setOrganizationPricing] = useState<OrganizationPricing | null>(null);
     const [organizationPreferences, setOrganizationPreferences] = useState<OrganizationPreferences | null>(null);
     const [permissions, setPermissions] = useState<TeamPermission[]>([]);
+    const [profile, setProfile] = useState<ProfileResponse | null>(null);
 
     const auth = useAuth();
 
@@ -106,12 +120,17 @@ export function OrgConfigProvider({ children }: { children: ReactNode }) {
 
         setLoading(true);
         try {
-            const [orgContextResponse, userConfigResponse, preferencesResponse] = await Promise.all([
+            const [orgContextResponse, userConfigResponse, preferencesResponse, profileResponse] = await Promise.all([
                 getCurrentOrganizationContextApiV1OrganizationsContextGet(),
                 getUserConfigurationsApiV1UserConfigurationsUserGet(),
                 getPreferencesApiV1OrganizationsPreferencesGet(),
+                getProfileApiV1UserProfileGet(),
             ]);
 
+            // Fatal, because the flags in here decide what the app renders. Note
+            // this is why GET /organizations/preferences must stay readable by
+            // every member and not just global admins — gating it would 403 the
+            // whole app for everyone else.
             if (preferencesResponse.error) {
                 throw new Error(detailFromError(preferencesResponse.error, 'Failed to load organization preferences'));
             }
@@ -127,6 +146,13 @@ export function OrgConfigProvider({ children }: { children: ReactNode }) {
 
             if (preferencesResponse.data) {
                 setOrganizationPreferences(preferencesResponse.data);
+            }
+
+            // Deliberately not fatal. A failure here should not blank the whole
+            // app: it only means the account menu hides the admin-only entries,
+            // which the backend enforces anyway.
+            if (profileResponse.data) {
+                setProfile(profileResponse.data);
             }
 
             setError(null);
@@ -159,6 +185,8 @@ export function OrgConfigProvider({ children }: { children: ReactNode }) {
                 refreshConfig,
                 permissions,
                 user: auth.user,
+                profile,
+                isSuperuser: profile?.is_superuser ?? false,
                 organizationPricing,
                 organizationPreferences,
                 externalPbxIntegrationsEnabled:

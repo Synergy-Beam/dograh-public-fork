@@ -16,8 +16,11 @@ from api.routes.user import router
 from api.services.auth import depends as auth_depends
 from api.services.auth.depends import get_user
 from api.utils.auth import hash_password
+from api.utils.password_policy import PASSWORD_RULES
 
-CURRENT_PASSWORD = "current-password"
+# Must itself satisfy the policy, so that the "same as current" check is what
+# rejects it rather than a rule failure firing first.
+CURRENT_PASSWORD = "CurrentPass1!"
 
 
 def _make_user(**overrides):
@@ -154,13 +157,13 @@ def test_put_profile_rejects_overlong_names(fake_db, monkeypatch):
 def test_change_password_stores_a_new_hash(fake_db, monkeypatch):
     client = _client(_make_user(), monkeypatch=monkeypatch)
 
-    response = client.post("/user/password", json={"new_password": "a-new-password"})
+    response = client.post("/user/password", json={"new_password": "NewPassw0rd!"})
 
     assert response.status_code == 204
     assert fake_db.password_hash is not None
     assert fake_db.password_hash != hash_password(CURRENT_PASSWORD)
     # Stored hashed, never in the clear.
-    assert "a-new-password" not in fake_db.password_hash
+    assert "NewPassw0rd!" not in fake_db.password_hash
 
 
 def test_change_password_rejects_the_current_password(fake_db, monkeypatch):
@@ -179,7 +182,9 @@ def test_change_password_enforces_the_policy(fake_db, monkeypatch):
     response = client.post("/user/password", json={"new_password": "short"})
 
     assert response.status_code == 400
-    assert "8 characters" in response.json()["detail"]
+    # Take the wording from the policy module rather than hardcoding it — the
+    # labels are the design's copy and have already changed once.
+    assert PASSWORD_RULES[0].label in response.json()["detail"]
     assert fake_db.password_hash is None
 
 
@@ -188,7 +193,7 @@ def test_change_password_is_absent_under_a_hosted_provider(fake_db, monkeypatch)
     can_change_password rather than on the response status."""
     client = _client(_make_user(), auth_provider="stack", monkeypatch=monkeypatch)
 
-    response = client.post("/user/password", json={"new_password": "a-new-password"})
+    response = client.post("/user/password", json={"new_password": "NewPassw0rd!"})
 
     assert response.status_code == 404
     assert fake_db.password_hash is None
@@ -199,7 +204,7 @@ def test_change_password_rejects_an_account_with_no_local_password(
 ):
     client = _client(_make_user(password_hash=None), monkeypatch=monkeypatch)
 
-    response = client.post("/user/password", json={"new_password": "a-new-password"})
+    response = client.post("/user/password", json={"new_password": "NewPassw0rd!"})
 
     assert response.status_code == 400
     assert response.json() == {"detail": "This account does not use a password."}

@@ -101,8 +101,14 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   const pathname = usePathname();
 
   // Check if current route should have sidebar
-  // Hide sidebar for root (/), /handler routes (Stack Auth routes), and /auth routes
-  const shouldShowSidebar = pathname !== "/" && !pathname.startsWith("/handler") && !pathname.startsWith("/auth");
+  // Hide sidebar for root (/), /handler routes (Stack Auth routes), /auth routes,
+  // and /account — the last of which brings its own sidebar via
+  // src/app/account/layout.tsx, so showing this one too would give two.
+  const shouldShowSidebar =
+    pathname !== "/" &&
+    !pathname.startsWith("/handler") &&
+    !pathname.startsWith("/auth") &&
+    !pathname.startsWith("/account");
 
   // Only match the exact editor page /workflow/<id>, not sub-routes like /workflow/<id>/runs
   const isWorkflowEditor = /^\/workflow\/\d+$/.test(pathname);

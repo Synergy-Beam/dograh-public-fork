@@ -450,6 +450,23 @@ async def get_superuser(
     return user
 
 
+async def get_superuser_with_selected_organization(
+    user: Annotated[UserModel, Depends(get_superuser)],
+) -> UserModel:
+    """Global admin, acting on a specific organization.
+
+    Platform Settings needs both halves: the role, and an organization to apply
+    the change to. Composing them here keeps the check out of the handlers, so a
+    new route added under that page cannot forget one.
+
+    Defined after get_superuser deliberately — the Depends() in the annotation is
+    evaluated at import time, so a forward reference would be a NameError.
+    """
+    if not user.selected_organization_id:
+        raise HTTPException(status_code=400, detail="No organization selected")
+    return user
+
+
 async def get_user_ws(
     websocket: WebSocket,
     token: str = Query(None),

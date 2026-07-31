@@ -147,8 +147,10 @@ services:
       ENVIRONMENT: "${ENVIRONMENT:-local}"
       LOG_LEVEL: "INFO"
 
-      # Set to "false" in .env to disable public signup (invite-only installs).
-      ENABLE_SIGNUP: "${ENABLE_SIGNUP:-true}"
+      # Defaults to "false": the signup page is gone and accounts are created by
+      # a global admin via User Management. The API route still exists, so this
+      # is what actually keeps /api/v1/auth/signup shut.
+      ENABLE_SIGNUP: "${ENABLE_SIGNUP:-false}"
 
       # Bootstrap global admin, consumed by migration c8a3f5b21e74 (which runs
       # from this container's entrypoint, scripts/start_services_docker.sh).

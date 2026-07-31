@@ -10,11 +10,15 @@ from api.utils.password_policy import (
     MAX_PASSWORD_BYTES,
     MIN_PASSWORD_LENGTH,
     PASSWORD_RULES,
+    SIGNUP_PASSWORD_RULES,
     PasswordPolicyError,
     describe_rules,
     evaluate_password,
     validate_password,
 )
+
+# Satisfies every rule in PASSWORD_RULES: length, digit, uppercase, symbol.
+VALID_PASSWORD = "Passw0rd!"
 
 
 def test_rule_ids_are_unique_and_stable():
@@ -22,42 +26,77 @@ def test_rule_ids_are_unique_and_stable():
     # collapse two rows into one.
     ids = [rule.id for rule in PASSWORD_RULES]
     assert len(ids) == len(set(ids))
-    assert "min_length" in ids
+    assert ids == ["min_length", "digit", "uppercase", "symbol"]
+
+
+def test_a_password_meeting_every_rule_is_accepted():
+    validate_password(VALID_PASSWORD)
+
+
+@pytest.mark.parametrize(
+    ("password", "expected_failure"),
+    [
+        ("Pw0rd!", "min_length"),
+        ("Password!", "digit"),
+        ("passw0rd!", "uppercase"),
+        ("Passw0rdd", "symbol"),
+    ],
+)
+def test_each_rule_is_enforced_independently(password, expected_failure):
+    with pytest.raises(PasswordPolicyError) as exc:
+        validate_password(password)
+    assert exc.value.failed_rule_ids == [expected_failure]
 
 
 def test_min_length_boundary():
-    too_short = "a" * (MIN_PASSWORD_LENGTH - 1)
-    exactly_long_enough = "a" * MIN_PASSWORD_LENGTH
-
     with pytest.raises(PasswordPolicyError) as exc:
-        validate_password(too_short)
+        validate_password("Pw0rd!x")  # 7 characters, everything else satisfied
     assert exc.value.failed_rule_ids == ["min_length"]
 
-    validate_password(exactly_long_enough)
+    validate_password("Pw0rd!xy")  # 8 characters
+
+
+def test_every_failed_rule_is_reported_not_just_the_first():
+    with pytest.raises(PasswordPolicyError) as exc:
+        validate_password("abc")
+    assert exc.value.failed_rule_ids == ["min_length", "digit", "uppercase", "symbol"]
+
+
+def test_signup_keeps_the_weaker_historical_rule_set():
+    """Signup is being removed, so it is deliberately not tightened."""
+    assert [rule.id for rule in SIGNUP_PASSWORD_RULES] == ["min_length"]
+    validate_password("password", SIGNUP_PASSWORD_RULES)
+
+    # The same value fails the real policy.
+    with pytest.raises(PasswordPolicyError):
+        validate_password("password")
 
 
 def test_bcrypt_byte_ceiling_is_enforced():
     """bcrypt silently weakens anything past 72 bytes, so reject it loudly."""
-    validate_password("a" * MAX_PASSWORD_BYTES)
+    at_limit = "Aa1!" + "b" * (MAX_PASSWORD_BYTES - 4)
+    assert len(at_limit.encode("utf-8")) == MAX_PASSWORD_BYTES
+    validate_password(at_limit)
 
     with pytest.raises(PasswordPolicyError) as exc:
-        validate_password("a" * (MAX_PASSWORD_BYTES + 1))
+        validate_password(at_limit + "b")
     assert exc.value.failed_rule_ids == ["max_bytes"]
 
 
 def test_byte_ceiling_counts_bytes_not_characters():
     # Multi-byte characters hit the bcrypt limit sooner than len() suggests.
-    password = "é" * 40  # 80 bytes in UTF-8, 40 characters
+    password = "Aa1!" + "é" * 40  # 84 bytes in UTF-8, 44 characters
     assert len(password) < MAX_PASSWORD_BYTES
-    with pytest.raises(PasswordPolicyError):
+    with pytest.raises(PasswordPolicyError) as exc:
         validate_password(password)
+    assert exc.value.failed_rule_ids == ["max_bytes"]
 
 
 def test_evaluate_password_never_raises_and_covers_every_rule():
     result = evaluate_password("")
     assert set(result) == {rule.id for rule in PASSWORD_RULES}
-    assert result["min_length"] is False
-    assert evaluate_password("a" * MIN_PASSWORD_LENGTH)["min_length"] is True
+    assert all(satisfied is False for satisfied in result.values())
+    assert all(evaluate_password(VALID_PASSWORD).values())
 
 
 def test_describe_rules_is_serialisable_data():
@@ -70,11 +109,11 @@ def test_describe_rules_is_serialisable_data():
     )
 
 
-def test_signup_schema_delegates_to_the_policy():
-    """Signup and change-password must not be able to diverge."""
+def test_signup_schema_validates_through_the_policy_module():
     with pytest.raises(ValueError):
         SignupRequest(email="user@example.com", password="short")
 
+    # Only the length rule applies here — see SIGNUP_PASSWORD_RULES.
     request = SignupRequest(
         email="user@example.com", password="a" * MIN_PASSWORD_LENGTH
     )

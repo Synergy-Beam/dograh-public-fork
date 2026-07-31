@@ -11,16 +11,17 @@ There is no way to grant the role from the UI — that is deliberate, since it h
 Everything on this page applies to `AUTH_PROVIDER=local` (the default). Under Stack Auth, accounts and passwords live with that provider; you can still **promote** an existing account to global admin, but not create one with a password. See [Authentication](/deployment/authentication).
 </Note>
 
-## The first admin
+## There is no self-service sign-up
 
-On a fresh install you do not have to do anything. **The first account that signs up becomes the global admin**, provided the install has no admin yet. Sign up as normal and you will land on the admin-enabled UI.
+The sign-up page has been removed. People do not create their own accounts: a global admin creates them from **Account Settings → User Management**, then passes on the email and password.
 
-Two situations where that is not enough:
+That leaves the chicken-and-egg problem of the *first* admin, which the two sections below solve — provision one at deploy time from `BRAND_ID`, or create one from the command line.
 
-- You run with `ENABLE_SIGNUP=false` (invite-only), so nobody can reach the signup form.
-- You want a known, fixed admin address provisioned at deploy time rather than whoever registers first.
+<Note>
+The `POST /api/v1/auth/signup` API route still exists, so `ENABLE_SIGNUP` is what actually keeps it shut. It defaults to `false`; leave it that way unless you deliberately want self-registration back.
 
-For those, use one of the next two sections.
+A residual rule remains in the code for that case: if signup is re-enabled on an install that has no global admin, the first account created through it becomes one.
+</Note>
 
 ## Grant the role from the command line
 

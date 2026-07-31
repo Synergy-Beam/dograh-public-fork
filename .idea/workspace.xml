@@ -6,11 +6,33 @@
   <component name="ChangeListManager">
     <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="chore: create super admin">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/alembic/versions/c8a3f5b21e74_bootstrap_brand_superadmin.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/alembic/versions/c8a3f5b21e74_bootstrap_brand_superadmin.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/services/auth/provisioning.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/services/auth/provisioning.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/tests/test_local_user_provisioning.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/tests/test_local_user_provisioning.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/api/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/db/user_client.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/db/user_client.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/routes/organization.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/routes/organization.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/routes/superuser.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/routes/superuser.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/schemas/auth.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/schemas/auth.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/services/auth/depends.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/services/auth/depends.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/tests/test_password_policy.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/tests/test_password_policy.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/tests/test_user_profile_routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/tests/test_user_profile_routes.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/utils/password_policy.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/utils/password_policy.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/api-reference/openapi.json" beforeDir="false" afterPath="$PROJECT_DIR$/docs/api-reference/openapi.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/docs/deployment/authentication.mdx" beforeDir="false" afterPath="$PROJECT_DIR$/docs/deployment/authentication.mdx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/docs/deployment/global-admin.mdx" beforeDir="false" afterPath="$PROJECT_DIR$/docs/deployment/global-admin.mdx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/developer/environment-variables.mdx" beforeDir="false" afterPath="$PROJECT_DIR$/docs/developer/environment-variables.mdx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/docs.json" beforeDir="false" afterPath="$PROJECT_DIR$/docs/docs.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/app/auth/login/LoginForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/auth/login/LoginForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/app/auth/login/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/auth/login/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/app/auth/signup/page.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/client/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/client/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/client/sdk.gen.ts" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/client/sdk.gen.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/client/types.gen.ts" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/client/types.gen.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/auth/AuthShell.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/auth/AuthShell.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AppLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AppLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AppSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AppSidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/context/OrgConfigContext.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/context/OrgConfigContext.test.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/context/OrgConfigContext.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/context/OrgConfigContext.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/middleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/middleware.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,7 +54,13 @@
     <option name="cachedIndexableFilesCount" value="2881" />
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="ROOT_SYNC" value="DONT_SYNC" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
   &quot;lastFilter&quot;: {
@@ -52,23 +80,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0057869959658066" />
-      <entry key="MS500" value="1.633258743498198" />
-      <entry key="S2" value="3.6002021813001193" />
-      <entry key="S5" value="4.790966024980306" />
-      <entry key="S10" value="5.342120655984632" />
-      <entry key="S30" value="5.767451124305277" />
-      <entry key="S60" value="5.88197213834654" />
-      <entry key="M2" value="5.940540106695559" />
-      <entry key="M5" value="5.976108021742583" />
-      <entry key="M10" value="5.988035924197592" />
-      <entry key="M15" value="5.992019924017669" />
-      <entry key="M30" value="5.996007947736105" />
-      <entry key="H1" value="5.998003470009202" />
-      <entry key="H2" value="5.999001609003535" />
-      <entry key="H4" value="5.999500772996956" />
-      <entry key="D1" value="5.9999167911234395" />
-      <entry key="W1" value="5.999988112910461" />
+      <entry key="MS100" value="1.5322067628157068" />
+      <entry key="MS500" value="2.1893393485456016" />
+      <entry key="S2" value="4.058662462006102" />
+      <entry key="S5" value="5.070554367646149" />
+      <entry key="S10" value="5.505076530253767" />
+      <entry key="S30" value="5.827805886341588" />
+      <entry key="S60" value="5.912966793240179" />
+      <entry key="M2" value="5.956803110762435" />
+      <entry key="M5" value="6.098017998944145" />
+      <entry key="M10" value="6.76152706294234" />
+      <entry key="M15" value="7.657878844320235" />
+      <entry key="M30" value="10.29952929571657" />
+      <entry key="H1" value="13.541122406484824" />
+      <entry key="H2" value="16.205893045968047" />
+      <entry key="H4" value="17.933939060087035" />
+      <entry key="D1" value="19.62935267801461" />
+      <entry key="W1" value="19.946365638351224" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -90,23 +118,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9649262207723356" />
-      <entry key="MS500" value="1.608709337749247" />
-      <entry key="S2" value="3.5732209888599247" />
-      <entry key="S5" value="4.775301603104999" />
-      <entry key="S10" value="5.333200986864575" />
-      <entry key="S30" value="5.7642031964766085" />
-      <entry key="S60" value="5.8803115385936024" />
-      <entry key="M2" value="5.939700465960917" />
-      <entry key="M5" value="5.97576989993923" />
-      <entry key="M10" value="5.987866483717903" />
-      <entry key="M15" value="5.99190687919893" />
-      <entry key="M30" value="5.995951383040131" />
-      <entry key="H1" value="5.997975177082596" />
-      <entry key="H2" value="5.998987459894706" />
-      <entry key="H4" value="5.999493697781051" />
-      <entry key="D1" value="5.9999156118289045" />
-      <entry key="W1" value="5.999987944437564" />
+      <entry key="MS100" value="1.4831815109798134" />
+      <entry key="MS500" value="2.1725941367835206" />
+      <entry key="S2" value="4.048567533636309" />
+      <entry key="S5" value="5.065225484061096" />
+      <entry key="S10" value="5.502134720335555" />
+      <entry key="S30" value="5.826756602764862" />
+      <entry key="S60" value="5.912433089395823" />
+      <entry key="M2" value="5.956533946430339" />
+      <entry key="M5" value="6.097908961501796" />
+      <entry key="M10" value="6.76146907119911" />
+      <entry key="M15" value="7.6578350262108446" />
+      <entry key="M30" value="10.299496462596762" />
+      <entry key="H1" value="13.54109794309676" />
+      <entry key="H2" value="16.205877255070465" />
+      <entry key="H4" value="17.933929972703666" />
+      <entry key="D1" value="19.62935096489978" />
+      <entry key="W1" value="19.946365388267527" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -118,25 +146,25 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "copilot.chat.legacySessionMetadata.migrated": "true",
-    "git-widget-placeholder": "feat/10340-acount__config",
-    "junie.onboarding.icon.badge.shown": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.standard": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "settings.javascript.linters.eslint",
-    "to.speed.mode.migration.done": "true",
-    "ts.external.directory.path": "/Users/svatoslavpalij/PycharmProjects/dograh/ui/node_modules/typescript/lib"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feat/10340-acount__config&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.standard&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;settings.javascript.linters.eslint&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Users/svatoslavpalij/PycharmProjects/dograh/ui/node_modules/typescript/lib&quot;
   }
-}]]></component>
+}</component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>

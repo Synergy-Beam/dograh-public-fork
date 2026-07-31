@@ -189,6 +189,14 @@ export type ActiveCallsResponse = {
      * Active Calls
      */
     active_calls: number;
+    /**
+     * Loop Lag P95 Ms
+     */
+    loop_lag_p95_ms?: number;
+    /**
+     * Loop Lag Max Ms
+     */
+    loop_lag_max_ms?: number;
 };
 
 /**
@@ -311,6 +319,16 @@ export type AuthUserResponse = {
      * Is Superuser
      */
     is_superuser: boolean;
+};
+
+/**
+ * AutoscaleMetricResponse
+ */
+export type AutoscaleMetricResponse = {
+    /**
+     * Value
+     */
+    value: number;
 };
 
 /**
@@ -1131,6 +1149,16 @@ export type CartesiaTtsConfiguration = {
 };
 
 /**
+ * ChangePasswordRequest
+ */
+export type ChangePasswordRequest = {
+    /**
+     * New Password
+     */
+    new_password: string;
+};
+
+/**
  * ChunkResponseSchema
  *
  * Response schema for a document chunk.
@@ -1592,6 +1620,28 @@ export type CreateToolRequest = {
     } & CalculatorToolDefinition) | ({
         type: 'mcp';
     } & McpToolDefinition);
+};
+
+/**
+ * CreateUserRequest
+ */
+export type CreateUserRequest = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
+    /**
+     * Password
+     */
+    password: string;
 };
 
 /**
@@ -4300,6 +4350,33 @@ export type OrganizationPreferences = {
 };
 
 /**
+ * PasswordPolicyResponse
+ *
+ * Serves api/utils/password_policy's rules so the UI checklist is generated
+ * rather than duplicated — the signup page previously hard-coded its own copy.
+ */
+export type PasswordPolicyResponse = {
+    /**
+     * Rules
+     */
+    rules: Array<PasswordPolicyRule>;
+};
+
+/**
+ * PasswordPolicyRule
+ */
+export type PasswordPolicyRule = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     */
+    label: string;
+};
+
+/**
  * PhoneNumberCreateRequest
  *
  * Create a new phone number under a telephony configuration.
@@ -4613,6 +4690,54 @@ export type ProcessDocumentRequestSchema = {
      * Retrieval mode: 'chunked' for vector search or 'full_document' for full text retrieval
      */
     retrieval_mode?: string;
+};
+
+/**
+ * ProfileResponse
+ */
+export type ProfileResponse = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Email
+     */
+    email: string | null;
+    /**
+     * First Name
+     */
+    first_name: string | null;
+    /**
+     * Last Name
+     */
+    last_name: string | null;
+    /**
+     * Is Superuser
+     */
+    is_superuser: boolean;
+    /**
+     * Auth Provider
+     */
+    auth_provider: string;
+    /**
+     * Can Change Password
+     */
+    can_change_password: boolean;
+};
+
+/**
+ * ProfileUpdateRequest
+ */
+export type ProfileUpdateRequest = {
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
 };
 
 /**
@@ -5486,6 +5611,70 @@ export type SpeechmaticsSttConfiguration = {
      * ISO 639-1 language code.
      */
     language?: string;
+};
+
+/**
+ * SuperuserUserResponse
+ */
+export type SuperuserUserResponse = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Email
+     */
+    email: string | null;
+    /**
+     * First Name
+     */
+    first_name: string | null;
+    /**
+     * Last Name
+     */
+    last_name: string | null;
+    /**
+     * Is Superuser
+     */
+    is_superuser: boolean;
+    /**
+     * Organization Id
+     */
+    organization_id: number | null;
+    /**
+     * Organization Provider Id
+     */
+    organization_provider_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * SuperuserUsersListResponse
+ */
+export type SuperuserUsersListResponse = {
+    /**
+     * Users
+     */
+    users: Array<SuperuserUserResponse>;
+    /**
+     * Total Count
+     */
+    total_count: number;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Limit
+     */
+    limit: number;
+    /**
+     * Total Pages
+     */
+    total_pages: number;
 };
 
 /**
@@ -8193,6 +8382,103 @@ export type HandleVonageEventsWithoutRunApiV1TelephonyVonageEventsPostResponses 
     200: unknown;
 };
 
+export type ListUsersApiV1SuperuserUsersGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page
+         *
+         * Page number (starts from 1)
+         */
+        page?: number;
+        /**
+         * Limit
+         *
+         * Number of items per page
+         */
+        limit?: number;
+        /**
+         * Q
+         *
+         * Case-insensitive match on email, first or last name
+         */
+        q?: string | null;
+    };
+    url: '/api/v1/superuser/users';
+};
+
+export type ListUsersApiV1SuperuserUsersGetErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListUsersApiV1SuperuserUsersGetError = ListUsersApiV1SuperuserUsersGetErrors[keyof ListUsersApiV1SuperuserUsersGetErrors];
+
+export type ListUsersApiV1SuperuserUsersGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: SuperuserUsersListResponse;
+};
+
+export type ListUsersApiV1SuperuserUsersGetResponse = ListUsersApiV1SuperuserUsersGetResponses[keyof ListUsersApiV1SuperuserUsersGetResponses];
+
+export type CreateUserApiV1SuperuserUsersPostData = {
+    body: CreateUserRequest;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/superuser/users';
+};
+
+export type CreateUserApiV1SuperuserUsersPostErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateUserApiV1SuperuserUsersPostError = CreateUserApiV1SuperuserUsersPostErrors[keyof CreateUserApiV1SuperuserUsersPostErrors];
+
+export type CreateUserApiV1SuperuserUsersPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: SuperuserUserResponse;
+};
+
+export type CreateUserApiV1SuperuserUsersPostResponse = CreateUserApiV1SuperuserUsersPostResponses[keyof CreateUserApiV1SuperuserUsersPostResponses];
+
 export type ImpersonateApiV1SuperuserImpersonatePostData = {
     body: ImpersonateRequest;
     headers?: {
@@ -9494,6 +9780,123 @@ export type GetAuthUserApiV1UserAuthUserGetResponses = {
 };
 
 export type GetAuthUserApiV1UserAuthUserGetResponse = GetAuthUserApiV1UserAuthUserGetResponses[keyof GetAuthUserApiV1UserAuthUserGetResponses];
+
+export type GetProfileApiV1UserProfileGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/profile';
+};
+
+export type GetProfileApiV1UserProfileGetErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetProfileApiV1UserProfileGetError = GetProfileApiV1UserProfileGetErrors[keyof GetProfileApiV1UserProfileGetErrors];
+
+export type GetProfileApiV1UserProfileGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProfileResponse;
+};
+
+export type GetProfileApiV1UserProfileGetResponse = GetProfileApiV1UserProfileGetResponses[keyof GetProfileApiV1UserProfileGetResponses];
+
+export type UpdateProfileApiV1UserProfilePutData = {
+    body: ProfileUpdateRequest;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/profile';
+};
+
+export type UpdateProfileApiV1UserProfilePutErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateProfileApiV1UserProfilePutError = UpdateProfileApiV1UserProfilePutErrors[keyof UpdateProfileApiV1UserProfilePutErrors];
+
+export type UpdateProfileApiV1UserProfilePutResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProfileResponse;
+};
+
+export type UpdateProfileApiV1UserProfilePutResponse = UpdateProfileApiV1UserProfilePutResponses[keyof UpdateProfileApiV1UserProfilePutResponses];
+
+export type ChangePasswordApiV1UserPasswordPostData = {
+    body: ChangePasswordRequest;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/password';
+};
+
+export type ChangePasswordApiV1UserPasswordPostErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangePasswordApiV1UserPasswordPostError = ChangePasswordApiV1UserPasswordPostErrors[keyof ChangePasswordApiV1UserPasswordPostErrors];
+
+export type ChangePasswordApiV1UserPasswordPostResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ChangePasswordApiV1UserPasswordPostResponse = ChangePasswordApiV1UserPasswordPostResponses[keyof ChangePasswordApiV1UserPasswordPostResponses];
 
 export type GetUserConfigurationsApiV1UserConfigurationsUserGetData = {
     body?: never;
@@ -14402,6 +14805,29 @@ export type LoginApiV1AuthLoginPostResponses = {
 
 export type LoginApiV1AuthLoginPostResponse = LoginApiV1AuthLoginPostResponses[keyof LoginApiV1AuthLoginPostResponses];
 
+export type GetPasswordPolicyApiV1AuthPasswordPolicyGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/password-policy';
+};
+
+export type GetPasswordPolicyApiV1AuthPasswordPolicyGetErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+};
+
+export type GetPasswordPolicyApiV1AuthPasswordPolicyGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PasswordPolicyResponse;
+};
+
+export type GetPasswordPolicyApiV1AuthPasswordPolicyGetResponse = GetPasswordPolicyApiV1AuthPasswordPolicyGetResponses[keyof GetPasswordPolicyApiV1AuthPasswordPolicyGetResponses];
+
 export type GetCurrentUserApiV1AuthMeGetData = {
     body?: never;
     headers?: {
@@ -14581,3 +15007,43 @@ export type ActiveCallsApiV1HealthActiveCallsGetResponses = {
 };
 
 export type ActiveCallsApiV1HealthActiveCallsGetResponse = ActiveCallsApiV1HealthActiveCallsGetResponses[keyof ActiveCallsApiV1HealthActiveCallsGetResponses];
+
+export type AutoscaleMetricApiV1HealthAutoscaleMetricGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Dograh-Devops-Secret
+         */
+        'X-Dograh-Devops-Secret'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Buffer
+         */
+        buffer?: number;
+    };
+    url: '/api/v1/health/autoscale-metric';
+};
+
+export type AutoscaleMetricApiV1HealthAutoscaleMetricGetErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AutoscaleMetricApiV1HealthAutoscaleMetricGetError = AutoscaleMetricApiV1HealthAutoscaleMetricGetErrors[keyof AutoscaleMetricApiV1HealthAutoscaleMetricGetErrors];
+
+export type AutoscaleMetricApiV1HealthAutoscaleMetricGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: AutoscaleMetricResponse;
+};
+
+export type AutoscaleMetricApiV1HealthAutoscaleMetricGetResponse = AutoscaleMetricApiV1HealthAutoscaleMetricGetResponses[keyof AutoscaleMetricApiV1HealthAutoscaleMetricGetResponses];

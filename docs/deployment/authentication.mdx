@@ -103,7 +103,7 @@ With the local provider, membership is derived from the **mail domain** of the a
 <Warning>
 This means two unrelated people who sign up with the same free-mail domain — say both using `@gmail.com` — land in the **same organization** and can see each other's agents, phone numbers, API keys and call recordings.
 
-On a private, branded install this is the desired behaviour: everyone at your company shares one workspace. On an install with open registration it is not. Set `ENABLE_SIGNUP=false` and create accounts deliberately — through User Management, or with `scripts/run_create_superadmin.sh` for the first admin — if untrusted people could otherwise register.
+On a private, branded install this is the desired behaviour: everyone at your company shares one workspace. On an install with open registration it would not be — which is why self-service sign-up is off by default (`ENABLE_SIGNUP=false`) and there is no sign-up page. Accounts are created deliberately, with `scripts/run_create_superadmin.sh`. Keep it that way if untrusted people could otherwise register.
 </Warning>
 
 Under Stack Auth the mail domain is irrelevant: organizations mirror Stack teams, and membership is whatever you configure there.

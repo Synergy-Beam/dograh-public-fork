@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.future import select
 
 from api.db.base_client import BaseDBClient
-from api.db.models import UserConfigurationModel, UserModel
+from api.db.models import OrganizationModel, UserConfigurationModel, UserModel
 from api.enums import UserConfigurationKey
 from api.schemas.ai_model_configuration import EffectiveAIModelConfiguration
 
@@ -286,6 +286,66 @@ class UserClient(BaseDBClient):
             await session.commit()
             await session.refresh(user)
             return user
+
+    async def list_users_for_superadmin(
+        self,
+        limit: int = 50,
+        offset: int = 0,
+        query: str | None = None,
+    ) -> tuple[list[dict], int]:
+        """Paginated users with their selected organization, for User Management.
+
+        Returns (rows, total_count). Mirrors get_workflow_runs_for_superadmin:
+        count the filtered set first, then fetch one page.
+
+        `query` matches email, first name or last name, case-insensitively.
+        """
+        from sqlalchemy import or_
+
+        async with self.async_session() as session:
+            base = select(UserModel).outerjoin(
+                OrganizationModel,
+                UserModel.selected_organization_id == OrganizationModel.id,
+            )
+
+            if query:
+                pattern = f"%{query.strip().lower()}%"
+                base = base.where(
+                    or_(
+                        func.lower(UserModel.email).like(pattern),
+                        func.lower(UserModel.first_name).like(pattern),
+                        func.lower(UserModel.last_name).like(pattern),
+                    )
+                )
+
+            total_count = (
+                await session.execute(base.with_only_columns(func.count(UserModel.id)))
+            ).scalar() or 0
+
+            result = await session.execute(
+                base.add_columns(OrganizationModel.provider_id)
+                # Newest first, so an account just created through User
+                # Management is on the first page.
+                .order_by(UserModel.id.desc())
+                .limit(limit)
+                .offset(offset)
+            )
+
+            rows = []
+            for user, organization_provider_id in result.all():
+                rows.append(
+                    {
+                        "id": user.id,
+                        "email": user.email,
+                        "first_name": user.first_name,
+                        "last_name": user.last_name,
+                        "is_superuser": bool(user.is_superuser),
+                        "organization_id": user.selected_organization_id,
+                        "organization_provider_id": organization_provider_id,
+                        "created_at": user.created_at,
+                    }
+                )
+            return rows, total_count
 
     async def update_user_names(
         self, user_id: int, first_name: str | None, last_name: str | None

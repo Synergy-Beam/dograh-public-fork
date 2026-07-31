@@ -15,6 +15,7 @@ minimum length, because migrations in this repository must not import
 application code. It only guards a bootstrap environment variable.
 """
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -35,32 +36,38 @@ class PasswordRule:
     predicate: Callable[[str], bool]
 
 
-# Deliberately just the minimum length for now: that is the only rule the
-# codebase has ever enforced, so shipping the plumbing without changing
-# behaviour keeps this reviewable and cannot lock anyone out.
-#
-# ENTICCP-8031's real rule set goes here. Note the coupling before adding to it:
-# SignupRequest validates through this module too, so a new rule tightens signup
-# as well as change-password. That is almost certainly what you want — one policy
-# — but it is a product decision, and existing fixtures using values like
-# "password123" will start failing.
-#
-# Candidates, kept as a reference so the shape is obvious:
-#     PasswordRule("lowercase", "One lowercase letter",
-#                  lambda pw: bool(re.search(r"[a-z]", pw))),
-#     PasswordRule("uppercase", "One uppercase letter",
-#                  lambda pw: bool(re.search(r"[A-Z]", pw))),
-#     PasswordRule("digit", "One number",
-#                  lambda pw: bool(re.search(r"\d", pw))),
-#     PasswordRule("symbol", "One special character",
-#                  lambda pw: bool(re.search(r"[^A-Za-z0-9]", pw))),
+# ENTICCP-8031's rule set, taken from the Figma design's checklist. The order and
+# the labels are the design's, because the UI renders them verbatim.
 PASSWORD_RULES: tuple[PasswordRule, ...] = (
     PasswordRule(
         id="min_length",
-        label=f"At least {MIN_PASSWORD_LENGTH} characters",
+        label=f"{MIN_PASSWORD_LENGTH} or more characters",
         predicate=lambda pw: len(pw) >= MIN_PASSWORD_LENGTH,
     ),
+    PasswordRule(
+        id="digit",
+        label="At least 1 number",
+        predicate=lambda pw: bool(re.search(r"\d", pw)),
+    ),
+    PasswordRule(
+        id="uppercase",
+        label="At least 1 uppercase letter",
+        predicate=lambda pw: bool(re.search(r"[A-Z]", pw)),
+    ),
+    PasswordRule(
+        id="symbol",
+        label="At least 1 special character",
+        predicate=lambda pw: bool(re.search(r"[^A-Za-z0-9]", pw)),
+    ),
 )
+
+# Signup deliberately keeps the weaker, historical rule instead of PASSWORD_RULES.
+#
+# Not an oversight: signup is being removed altogether — accounts will be created
+# by a global admin through User Management — so tightening a flow that is about
+# to disappear would only invalidate existing fixtures and lock out anyone
+# mid-registration for no benefit. Delete this tuple along with the route.
+SIGNUP_PASSWORD_RULES: tuple[PasswordRule, ...] = (PASSWORD_RULES[0],)
 
 
 class PasswordPolicyError(ValueError):
@@ -89,7 +96,9 @@ def describe_rules() -> list[dict[str, str]]:
     return [{"id": rule.id, "label": rule.label} for rule in PASSWORD_RULES]
 
 
-def validate_password(password: str) -> None:
+def validate_password(
+    password: str, rules: tuple[PasswordRule, ...] = PASSWORD_RULES
+) -> None:
     """Raise PasswordPolicyError unless the password satisfies every rule."""
     if len(password.encode("utf-8")) > MAX_PASSWORD_BYTES:
         raise PasswordPolicyError(
@@ -97,7 +106,7 @@ def validate_password(password: str) -> None:
             ["max_bytes"],
         )
 
-    failed = [rule for rule in PASSWORD_RULES if not rule.predicate(password)]
+    failed = [rule for rule in rules if not rule.predicate(password)]
     if failed:
         raise PasswordPolicyError(
             "Password does not meet the requirements: "

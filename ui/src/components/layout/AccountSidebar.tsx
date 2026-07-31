@@ -1,0 +1,110 @@
+"use client";
+
+import { ArrowLeft, LogOut, User, Users } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import React from "react";
+
+import ThemeToggle from "@/components/ThemeSwitcher";
+import { Button } from "@/components/ui/button";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import { useOrgConfig } from "@/context/OrgConfigContext";
+import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/utils";
+
+/** Where "Back Workflow" returns to. The main app's default landing page. */
+export const BACK_TO_APP_HREF = "/overview";
+
+type AccountNavItem = {
+  title: string;
+  url: string;
+  icon: typeof User;
+  /** Global admin only. */
+  adminOnly?: boolean;
+};
+
+// "Profile" per the design, even though the page it opens is headed "My Profile".
+const ACCOUNT_NAV_ITEMS: AccountNavItem[] = [
+  { title: "Profile", url: "/account/profile", icon: User },
+  { title: "User Management", url: "/account/users", icon: Users, adminOnly: true },
+];
+
+export function AccountSidebar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { logout } = useAuth();
+  const { isSuperuser } = useOrgConfig();
+
+  const visibleItems = ACCOUNT_NAV_ITEMS.filter(
+    (item) => !item.adminOnly || isSuperuser
+  );
+
+  return (
+    <Sidebar variant="floating" className="app-sidebar-dock py-4">
+      <SidebarHeader className="px-2 py-3 notranslate" translate="no">
+        {/* A filled button in the design, not a quiet ghost row. */}
+        <Button
+          className="h-10 w-full justify-center gap-2 rounded-lg text-sm font-medium"
+          onClick={() => router.push(BACK_TO_APP_HREF)}
+        >
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          Back Workflow
+        </Button>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Account Settings</SidebarGroupLabel>
+          <SidebarMenu>
+            {visibleItems.map((item) => {
+              const isActive = pathname.startsWith(item.url);
+              return (
+                <SidebarMenuItem key={item.url}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isActive}
+                    className={cn(
+                      "relative",
+                      isActive &&
+                        "bg-cta/15 before:absolute before:left-0 before:top-1/2 before:h-5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-cta"
+                    )}
+                  >
+                    <Link href={item.url} className="notranslate" translate="no">
+                      <item.icon className="h-4 w-4 shrink-0" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              );
+            })}
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="p-3 notranslate" translate="no">
+        <Button
+          variant="ghost"
+          className="h-8 w-full justify-start gap-2 px-2 text-sm font-normal"
+          onClick={() => logout()}
+        >
+          <LogOut className="h-4 w-4 shrink-0" />
+          Sign out
+        </Button>
+        {/* Icon only, matching the design — no "Dark Mode" label here. */}
+        <div className="notranslate px-2" translate="no">
+          <ThemeToggle className="h-8 w-8 rounded-full hover:bg-accent hover:text-accent-foreground" />
+        </div>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}

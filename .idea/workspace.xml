@@ -4,25 +4,24 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="">
+    <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="chore: create super admin">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/api/.env.example" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/api/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/db/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/db/models.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/db/user_client.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/db/user_client.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/routes/auth.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/routes/auth.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/routes/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/routes/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/schemas/auth.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/schemas/auth.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/deploy/helm/dograh/templates/configmap.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/deploy/helm/dograh/templates/configmap.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/deploy/helm/dograh/templates/secret.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/deploy/helm/dograh/templates/secret.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/deploy/helm/dograh/values.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/deploy/helm/dograh/values.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose-local.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose-local.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/alembic/versions/c8a3f5b21e74_bootstrap_brand_superadmin.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/alembic/versions/c8a3f5b21e74_bootstrap_brand_superadmin.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/services/auth/provisioning.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/services/auth/provisioning.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/tests/test_local_user_provisioning.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/tests/test_local_user_provisioning.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/deployment/authentication.mdx" beforeDir="false" afterPath="$PROJECT_DIR$/docs/deployment/authentication.mdx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/deployment/global-admin.mdx" beforeDir="false" afterPath="$PROJECT_DIR$/docs/deployment/global-admin.mdx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ChangesViewManager">
+    <option name="groupingKeys">
+      <option value="directory" />
+      <option value="repository" />
+    </option>
   </component>
   <component name="CopilotPersistence">
     <persistenceIdMap>
@@ -51,6 +50,65 @@
     <commands />
     <urls />
   </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0057869959658066" />
+      <entry key="MS500" value="1.633258743498198" />
+      <entry key="S2" value="3.6002021813001193" />
+      <entry key="S5" value="4.790966024980306" />
+      <entry key="S10" value="5.342120655984632" />
+      <entry key="S30" value="5.767451124305277" />
+      <entry key="S60" value="5.88197213834654" />
+      <entry key="M2" value="5.940540106695559" />
+      <entry key="M5" value="5.976108021742583" />
+      <entry key="M10" value="5.988035924197592" />
+      <entry key="M15" value="5.992019924017669" />
+      <entry key="M30" value="5.996007947736105" />
+      <entry key="H1" value="5.998003470009202" />
+      <entry key="H2" value="5.999001609003535" />
+      <entry key="H4" value="5.999500772996956" />
+      <entry key="D1" value="5.9999167911234395" />
+      <entry key="W1" value="5.999988112910461" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9649262207723356" />
+      <entry key="MS500" value="1.608709337749247" />
+      <entry key="S2" value="3.5732209888599247" />
+      <entry key="S5" value="4.775301603104999" />
+      <entry key="S10" value="5.333200986864575" />
+      <entry key="S30" value="5.7642031964766085" />
+      <entry key="S60" value="5.8803115385936024" />
+      <entry key="M2" value="5.939700465960917" />
+      <entry key="M5" value="5.97576989993923" />
+      <entry key="M10" value="5.987866483717903" />
+      <entry key="M15" value="5.99190687919893" />
+      <entry key="M30" value="5.995951383040131" />
+      <entry key="H1" value="5.997975177082596" />
+      <entry key="H2" value="5.998987459894706" />
+      <entry key="H4" value="5.999493697781051" />
+      <entry key="D1" value="5.9999156118289045" />
+      <entry key="W1" value="5.999987944437564" />
+    </decayedShown>
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 6,
   &quot;fromUser&quot;: false
@@ -75,7 +133,8 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "settings.editor.selected.configurable": "settings.javascript.linters.eslint",
-    "to.speed.mode.migration.done": "true"
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "/Users/svatoslavpalij/PycharmProjects/dograh/ui/node_modules/typescript/lib"
   }
 }]]></component>
   <component name="SharedIndexes">
@@ -95,9 +154,22 @@
       <workItem from="1757502946044" duration="107000" />
       <workItem from="1785478104259" duration="8000" />
     </task>
+    <task id="LOCAL-00001" summary="chore: create super admin">
+      <option name="closed" value="true" />
+      <created>1785492591902</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1785492591902</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="chore: create super admin" />
+    <option name="LAST_COMMIT_MESSAGE" value="chore: create super admin" />
   </component>
 </project>

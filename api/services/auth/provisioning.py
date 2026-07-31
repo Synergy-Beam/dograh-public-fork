@@ -35,27 +35,69 @@ class ProvisionedUser:
     became_first_superuser: bool
 
 
+def organization_provider_id_for_email(email: str) -> str:
+    """The organization a given email address belongs to.
+
+    Membership is keyed on the mail domain: everyone at `dograh.com` shares one
+    organization, and that organization is the tenancy boundary — workflows,
+    campaigns, tools, telephony configs, API keys, knowledge bases, recordings
+    and usage are all scoped to it.
+
+    That has a consequence worth being explicit about: on an install with public
+    signup, two unrelated people registering with the same free-mail domain land
+    in the same organization and can see each other's data. Installs where that
+    matters should run with ENABLE_SIGNUP=false and create accounts deliberately.
+    See docs/deployment/authentication.mdx.
+    """
+    local_part, separator, domain = email.rpartition("@")
+    domain = domain.strip().lower()
+    if not separator or not domain or not local_part.strip():
+        raise ValueError(
+            f"cannot derive an organization from {email!r}: "
+            "expected a local part and a domain"
+        )
+    return f"org_{domain}"
+
+
 async def _create_default_model_configuration(
-    user: UserModel, organization: OrganizationModel
+    user: UserModel,
+    organization: OrganizationModel,
+    organization_was_created: bool,
 ) -> None:
     """Best-effort default AI model configuration.
 
     Deliberately swallows every failure. It makes an outbound HTTP call to MPS
     for a service key, and an install with no reachable MPS must still be able
-    to create accounts. Behaviour carried over verbatim from the signup route.
+    to create accounts. Behaviour carried over from the signup route.
+
+    `organization_was_created` gates the organization-level write. Now that
+    accounts are grouped by mail domain, the second person to join an existing
+    organization would otherwise overwrite that organization's shared
+    MODEL_CONFIGURATION_V2 with a freshly issued key. The per-user configuration
+    below is user-scoped and always safe to write.
     """
     try:
         mps_config = await create_user_configuration_with_mps_key(
             user.id, organization.id, user.provider_id
         )
-        if mps_config:
-            await db_client.update_user_configuration(user.id, mps_config)
-            model_config_v2 = convert_legacy_ai_model_configuration_to_v2(mps_config)
-            await db_client.upsert_configuration(
+        if not mps_config:
+            return
+
+        await db_client.update_user_configuration(user.id, mps_config)
+
+        if not organization_was_created:
+            logger.debug(
+                "Organization {} already existed; leaving its model configuration alone",
                 organization.id,
-                OrganizationConfigurationKey.MODEL_CONFIGURATION_V2.value,
-                model_config_v2.model_dump(mode="json", exclude_none=True),
             )
+            return
+
+        model_config_v2 = convert_legacy_ai_model_configuration_to_v2(mps_config)
+        await db_client.upsert_configuration(
+            organization.id,
+            OrganizationConfigurationKey.MODEL_CONFIGURATION_V2.value,
+            model_config_v2.model_dump(mode="json", exclude_none=True),
+        )
     except Exception:
         logger.warning(
             "Failed to create default configuration for OSS user", exc_info=True
@@ -86,9 +128,10 @@ async def provision_local_user(
 ) -> ProvisionedUser:
     """Create a local user with everything required to sign in and use the app.
 
-    Each account gets its own organization, matching the pre-existing signup
-    behaviour. Callers that need the user placed in an existing organization
-    should add the membership themselves afterwards.
+    The account joins the organization for its mail domain, creating that
+    organization if it is the first account there. So admin@acme.com and
+    hr@acme.com share a workspace, while someone@other.com gets a separate one.
+    See organization_provider_id_for_email for the isolation caveat.
     """
     user = await db_client.create_user_with_email(
         email=email,
@@ -97,8 +140,11 @@ async def provision_local_user(
         last_name=last_name,
     )
 
-    org_provider_id = f"org_{user.provider_id}"
-    organization, _ = await db_client.get_or_create_organization_by_provider_id(
+    org_provider_id = organization_provider_id_for_email(email)
+    (
+        organization,
+        organization_was_created,
+    ) = await db_client.get_or_create_organization_by_provider_id(
         org_provider_id=org_provider_id, user_id=user.id
     )
 
@@ -113,7 +159,9 @@ async def provision_local_user(
     if became_first_superuser:
         logger.info("Granted global admin to {} — the install had no superuser", email)
 
-    await _create_default_model_configuration(user, organization)
+    await _create_default_model_configuration(
+        user, organization, organization_was_created
+    )
 
     return ProvisionedUser(
         user=user,

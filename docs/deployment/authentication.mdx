@@ -94,6 +94,20 @@ Then open the UI. The sign-in page should now present your configured Stack Auth
 `STACK_SECRET_SERVER_KEY` is the only secret here. Keep it out of any client-visible config and never bake it into an image. The project ID and publishable client key are public by design — the backend deliberately serves them to the browser so Stack can initialize at runtime.
 </Warning>
 
+## Organizations and email domains
+
+An **organization** is Dograh's tenancy boundary. Agents, campaigns, tools, telephony configurations, API keys, knowledge bases, recordings and usage all belong to one, and every member of an organization sees all of it.
+
+With the local provider, membership is derived from the **mail domain** of the account's email address. `admin@acme.com` and `hr@acme.com` share one workspace; `someone@other.com` gets a separate one. The first account at a domain creates that organization, and later accounts at the same domain join it.
+
+<Warning>
+This means two unrelated people who sign up with the same free-mail domain — say both using `@gmail.com` — land in the **same organization** and can see each other's agents, phone numbers, API keys and call recordings.
+
+On a private, branded install this is the desired behaviour: everyone at your company shares one workspace. On an install with open registration it is not. Set `ENABLE_SIGNUP=false` and create accounts deliberately — through User Management, or with `scripts/run_create_superadmin.sh` for the first admin — if untrusted people could otherwise register.
+</Warning>
+
+Under Stack Auth the mail domain is irrelevant: organizations mirror Stack teams, and membership is whatever you configure there.
+
 ## Granting admin access
 
 Configuring the provider decides how people sign in, not what they can reach. Platform Settings and User Management need the **global admin** role, which is granted separately — see [Global admin](/deployment/global-admin).

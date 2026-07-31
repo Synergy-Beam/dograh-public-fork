@@ -58,6 +58,8 @@ kubectl exec deploy/<release>-web -- ./scripts/run_create_superadmin.sh --promot
 
 Set both variables **before the first migration runs** and the database migration creates `admin@$BRAND_ID` as a global admin, together with its organization and membership.
 
+Because organizations are keyed on the mail domain (see [Organizations and email domains](/deployment/authentication#organizations-and-email-domains)), this admin shares a workspace with every other account at `$BRAND_ID` — which is the point: it becomes your install's main organization.
+
 | Variable | Secret | Notes |
 |---|---|---|
 | `BRAND_ID` | No | The mail domain, e.g. `example.com` — the account becomes `admin@example.com` |

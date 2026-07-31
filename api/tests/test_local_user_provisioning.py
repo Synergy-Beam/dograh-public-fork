@@ -35,6 +35,12 @@ class _FakeDBClient:
         self.promote_result = promote_result
         self.existing_email = existing_email
         self.superuser_set_to: bool | None = None
+        self.org_provider_id: str | None = None
+        self.created_names: tuple | None = None
+        # Whether get_or_create_organization_by_provider_id reports the org as
+        # newly created. False simulates a second account at the same domain.
+        self.org_was_created = True
+        self.org_config_upserts: list[tuple] = []
 
     async def get_user_by_email(self, email):
         self.calls.append("get_user_by_email")
@@ -42,17 +48,28 @@ class _FakeDBClient:
             return SimpleNamespace(id=1, email=email, is_superuser=False)
         return None
 
-    async def create_user_with_email(self, email, password_hash, name=None):
+    async def create_user_with_email(
+        self, email, password_hash, first_name=None, last_name=None
+    ):
         self.calls.append("create_user_with_email")
         assert password_hash.startswith("$2"), "password must arrive hashed"
+        self.created_names = (first_name, last_name)
         return SimpleNamespace(
-            id=7, email=email, provider_id="oss_test_provider", is_superuser=False
+            id=7,
+            email=email,
+            provider_id="oss_test_provider",
+            is_superuser=False,
+            first_name=first_name,
+            last_name=last_name,
         )
 
     async def get_or_create_organization_by_provider_id(self, org_provider_id, user_id):
         self.calls.append("get_or_create_organization")
-        assert org_provider_id == "org_oss_test_provider"
-        return SimpleNamespace(id=42, provider_id=org_provider_id), True
+        self.org_provider_id = org_provider_id
+        return (
+            SimpleNamespace(id=42, provider_id=org_provider_id),
+            self.org_was_created,
+        )
 
     async def add_user_to_organization(self, user_id, organization_id):
         self.calls.append("add_user_to_organization")
@@ -74,6 +91,7 @@ class _FakeDBClient:
 
     async def upsert_configuration(self, organization_id, key, value):
         self.calls.append("upsert_configuration")
+        self.org_config_upserts.append((organization_id, key))
 
 
 @pytest.fixture
@@ -111,6 +129,10 @@ def test_signup_provisions_org_membership_and_selected_org(fake_db, monkeypatch)
     assert body["user"]["id"] == 7
     assert body["user"]["organization_id"] == 42
     assert body["token"]
+
+    # Signup's single `name` field is split into the two columns the profile page
+    # uses. Previously this value was accepted and silently discarded.
+    assert fake_db.created_names == ("First", "User")
 
     # The order matters: selected_organization_id must be set, otherwise
     # get_user_with_selected_organization raises for this account.
@@ -174,6 +196,80 @@ def test_default_model_configuration_failure_does_not_fail_signup(fake_db, monke
 
     assert response.status_code == 200
     assert "promote_user_to_superuser_if_none" in fake_db.calls
+
+
+@pytest.mark.parametrize(
+    ("email", "expected"),
+    [
+        ("admin@dev.com", "org_dev.com"),
+        ("hr@dev.com", "org_dev.com"),
+        ("someone@other.com", "org_other.com"),
+        ("Mixed@CASE.Com", "org_case.com"),
+        ("a@sub.domain.co.uk", "org_sub.domain.co.uk"),
+        # Rightmost @ wins, matching how the address actually parses.
+        ("odd@name@dev.com", "org_dev.com"),
+    ],
+)
+def test_organization_is_derived_from_the_mail_domain(email, expected):
+    assert provisioning.organization_provider_id_for_email(email) == expected
+
+
+@pytest.mark.parametrize(
+    "email",
+    [
+        "no-domain",  # no @ at all — must not silently become org_no-domain
+        "trailing@",
+        "@leading.com",
+        "   @dev.com",
+        "",
+    ],
+)
+def test_organization_derivation_rejects_malformed_addresses(email):
+    with pytest.raises(ValueError):
+        provisioning.organization_provider_id_for_email(email)
+
+
+def test_signup_joins_the_organization_for_its_domain(fake_db, monkeypatch):
+    monkeypatch.setattr(auth_routes, "ENABLE_SIGNUP", True)
+    client = TestClient(_make_test_app())
+
+    client.post(
+        "/auth/signup",
+        json={"email": "First@Example.com", "password": "password123"},
+    )
+
+    assert fake_db.org_provider_id == "org_example.com"
+
+
+def test_second_member_does_not_overwrite_the_org_model_configuration(
+    fake_db, monkeypatch
+):
+    """The regression that domain grouping introduces if left unguarded.
+
+    Two accounts at one domain share an organization, so the second signup must
+    not replace that organization's MODEL_CONFIGURATION_V2 with its own key.
+    """
+    monkeypatch.setattr(auth_routes, "ENABLE_SIGNUP", True)
+    fake_db.org_was_created = False
+
+    async def _some_mps_config(user_id, organization_id, provider_id):
+        return {"llm": {}}
+
+    monkeypatch.setattr(
+        provisioning, "create_user_configuration_with_mps_key", _some_mps_config
+    )
+    client = TestClient(_make_test_app())
+
+    response = client.post(
+        "/auth/signup",
+        json={"email": "second@example.com", "password": "password123"},
+    )
+
+    assert response.status_code == 200
+    # The user-scoped configuration is still written.
+    assert "update_user_configuration" in fake_db.calls
+    # The organization-scoped one is not.
+    assert fake_db.org_config_upserts == []
 
 
 @pytest.mark.skip(

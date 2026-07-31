@@ -131,7 +131,11 @@ def upgrade() -> None:
     # by create_user_with_email, so a replay collides instead of inserting a
     # duplicate account for the same brand.
     provider_id = f"oss_superadmin_{brand_id}"
-    org_provider_id = f"org_{provider_id}"
+    # Organizations are keyed on the account's mail domain (see
+    # api/services/auth/provisioning.py::organization_provider_id_for_email), so
+    # the admin lands in the same workspace as everyone else at this domain.
+    # Revision e5b8c04d7a19 renames organizations created before that rule.
+    org_provider_id = f"org_{brand_id}"
 
     password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode(
         "utf-8"

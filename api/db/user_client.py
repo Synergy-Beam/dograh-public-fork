@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from loguru import logger
 from pydantic import ValidationError
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.future import select
 
@@ -11,6 +11,11 @@ from api.db.base_client import BaseDBClient
 from api.db.models import UserConfigurationModel, UserModel
 from api.enums import UserConfigurationKey
 from api.schemas.ai_model_configuration import EffectiveAIModelConfiguration
+
+# Fixed key for the advisory lock that serialises "is there a global admin yet?"
+# in promote_user_to_superuser_if_none. Arbitrary but must stay stable, and must
+# not collide with another pg_advisory lock key in this codebase.
+SUPERUSER_BOOTSTRAP_LOCK_KEY = 4_915_201
 
 
 class UserClient(BaseDBClient):
@@ -177,6 +182,58 @@ class UserClient(BaseDBClient):
 
             await session.commit()
 
+    async def promote_user_to_superuser_if_none(self, user_id: int) -> bool:
+        """Make this user a global admin, but only if the install has none yet.
+
+        Returns True when this call performed the promotion.
+
+        The advisory lock is load-bearing. A bare `UPDATE ... WHERE NOT EXISTS
+        (SELECT 1 FROM users WHERE is_superuser)` is not enough: under READ
+        COMMITTED, two signups racing on a fresh install would both evaluate the
+        subquery as "no superuser" — there is no row to lock — and both would be
+        promoted. Serialising on a fixed key makes the check-and-set atomic.
+        The lock is transaction-scoped, so the commit below releases it.
+        """
+        async with self.async_session() as session:
+            await session.execute(
+                text("SELECT pg_advisory_xact_lock(:lock_key)"),
+                {"lock_key": SUPERUSER_BOOTSTRAP_LOCK_KEY},
+            )
+            result = await session.execute(
+                text("""
+                    UPDATE users
+                    SET is_superuser = true
+                    WHERE id = :user_id
+                      AND NOT EXISTS (
+                          SELECT 1 FROM users WHERE is_superuser IS TRUE
+                      )
+                """),
+                {"user_id": user_id},
+            )
+            await session.commit()
+            return result.rowcount > 0
+
+    async def set_user_superuser(self, user_id: int, is_superuser: bool) -> None:
+        """Set the global admin flag unconditionally.
+
+        Unlike promote_user_to_superuser_if_none this is an explicit operator
+        action, so it does not care whether other superusers exist.
+        """
+        async with self.async_session() as session:
+            from sqlalchemy import update
+
+            stmt = (
+                update(UserModel)
+                .where(UserModel.id == user_id)
+                .values(is_superuser=is_superuser)
+            )
+            result = await session.execute(stmt)
+
+            if result.rowcount == 0:
+                raise ValueError(f"User with ID {user_id} not found")
+
+            await session.commit()
+
     async def update_user_email(self, user_id: int, email: str) -> None:
         """Update the user's email address."""
         async with self.async_session() as session:
@@ -206,16 +263,62 @@ class UserClient(BaseDBClient):
             return result.scalars().first()
 
     async def create_user_with_email(
-        self, email: str, password_hash: str, name: str | None = None
+        self,
+        email: str,
+        password_hash: str,
+        first_name: str | None = None,
+        last_name: str | None = None,
     ) -> UserModel:
-        """Create a new user with email and password hash."""
+        """Create a new user with email and password hash.
+
+        Previously took a single `name` argument and silently dropped it, since
+        `users` had no name column. It now persists first_name/last_name.
+        """
         async with self.async_session() as session:
             user = UserModel(
                 provider_id=f"oss_{int(datetime.now(timezone.utc).timestamp())}_{uuid.uuid4()}",
                 email=email.lower(),
                 password_hash=password_hash,
+                first_name=first_name,
+                last_name=last_name,
             )
             session.add(user)
             await session.commit()
             await session.refresh(user)
             return user
+
+    async def update_user_names(
+        self, user_id: int, first_name: str | None, last_name: str | None
+    ) -> None:
+        """Set the user's first and last name."""
+        async with self.async_session() as session:
+            from sqlalchemy import update
+
+            stmt = (
+                update(UserModel)
+                .where(UserModel.id == user_id)
+                .values(first_name=first_name, last_name=last_name)
+            )
+            result = await session.execute(stmt)
+
+            if result.rowcount == 0:
+                raise ValueError(f"User with ID {user_id} not found")
+
+            await session.commit()
+
+    async def update_user_password_hash(self, user_id: int, password_hash: str) -> None:
+        """Replace the user's stored password hash."""
+        async with self.async_session() as session:
+            from sqlalchemy import update
+
+            stmt = (
+                update(UserModel)
+                .where(UserModel.id == user_id)
+                .values(password_hash=password_hash)
+            )
+            result = await session.execute(stmt)
+
+            if result.rowcount == 0:
+                raise ValueError(f"User with ID {user_id} not found")
+
+            await session.commit()

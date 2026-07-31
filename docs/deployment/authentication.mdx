@@ -94,6 +94,10 @@ Then open the UI. The sign-in page should now present your configured Stack Auth
 `STACK_SECRET_SERVER_KEY` is the only secret here. Keep it out of any client-visible config and never bake it into an image. The project ID and publishable client key are public by design — the backend deliberately serves them to the browser so Stack can initialize at runtime.
 </Warning>
 
+## Granting admin access
+
+Configuring the provider decides how people sign in, not what they can reach. Platform Settings and User Management need the **global admin** role, which is granted separately — see [Global admin](/deployment/global-admin).
+
 ## Reverting to local auth
 
 Remove the variables above (or set `AUTH_PROVIDER=local`) and restart. The UI detects `local` from the backend at runtime and falls back to the built-in email/password flow — no rebuild required.

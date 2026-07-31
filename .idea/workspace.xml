@@ -5,7 +5,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/ui/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/ui/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/api/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/api/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/db/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/db/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/db/user_client.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/db/user_client.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/routes/auth.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/routes/auth.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/routes/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/routes/user.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/schemas/auth.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/schemas/auth.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/deploy/helm/dograh/templates/configmap.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/deploy/helm/dograh/templates/configmap.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/deploy/helm/dograh/templates/secret.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/deploy/helm/dograh/templates/secret.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/deploy/helm/dograh/values.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/deploy/helm/dograh/values.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose-local.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose-local.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -56,10 +68,11 @@
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
     "copilot.chat.legacySessionMetadata.migrated": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "feat/10340-acount__config",
     "junie.onboarding.icon.badge.shown": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.standard": "",
+    "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "settings.editor.selected.configurable": "settings.javascript.linters.eslint",
     "to.speed.mode.migration.done": "true"

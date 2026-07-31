@@ -151,6 +151,10 @@ COPY --chown=dograh:dograh ./api ./api
 #     with the command:[] entries in deploy/helm/dograh/templates/*.yaml.
 #   drain_web.sh             — web pod preStop hook (call-safe scale-down); see
 #     lifecycle.preStop in deploy/helm/dograh/templates/web-deployment.yaml.
+#   create_superadmin.py + run_create_superadmin.sh — operator one-shot, not an
+#     entrypoint. Run it with `docker compose exec api
+#     ./scripts/run_create_superadmin.sh --promote you@example.com` or
+#     `kubectl exec` into any backend pod.
 COPY --chown=dograh:dograh \
      ./scripts/start_services_docker.sh \
      ./scripts/run_migrate.sh \
@@ -159,6 +163,8 @@ COPY --chown=dograh:dograh \
      ./scripts/run_ari_manager.sh \
      ./scripts/run_campaign_orchestrator.sh \
      ./scripts/drain_web.sh \
+     ./scripts/create_superadmin.py \
+     ./scripts/run_create_superadmin.sh \
      ./scripts/
 
 # ts_validator Node deps (built in ts-deps stage with full node:22-slim image).

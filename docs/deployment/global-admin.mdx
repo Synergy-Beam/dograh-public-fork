@@ -1,0 +1,101 @@
+---
+title: "Global admin"
+description: "How a self-hosted Dograh install gets its first global admin, and how to grant the role later"
+---
+
+A **global admin** is a user with `is_superuser` set. The role unlocks Platform Settings and User Management in the account menu, plus a handful of cross-organization backend capabilities: listing every workflow run in the install, and reading recordings belonging to any organization.
+
+There is no way to grant the role from the UI — that is deliberate, since it hands over cross-tenant data access. Use one of the three routes below.
+
+<Note>
+Everything on this page applies to `AUTH_PROVIDER=local` (the default). Under Stack Auth, accounts and passwords live with that provider; you can still **promote** an existing account to global admin, but not create one with a password. See [Authentication](/deployment/authentication).
+</Note>
+
+## The first admin
+
+On a fresh install you do not have to do anything. **The first account that signs up becomes the global admin**, provided the install has no admin yet. Sign up as normal and you will land on the admin-enabled UI.
+
+Two situations where that is not enough:
+
+- You run with `ENABLE_SIGNUP=false` (invite-only), so nobody can reach the signup form.
+- You want a known, fixed admin address provisioned at deploy time rather than whoever registers first.
+
+For those, use one of the next two sections.
+
+## Grant the role from the command line
+
+The most flexible option, and the one to reach for when an install already has users. Works at any time, safe to re-run.
+
+Create a new global admin — you will be prompted for the password, so it stays out of your shell history:
+
+```bash
+bash scripts/run_create_superadmin.sh --email admin@example.com
+```
+
+Promote an account that already exists:
+
+```bash
+bash scripts/run_create_superadmin.sh --promote someone@example.com
+```
+
+<Note>
+The wrapper loads `api/.env` before running, so `DATABASE_URL` is picked up automatically. If you are calling the module directly instead — `python -m scripts.create_superadmin` — make sure your environment is loaded and the virtualenv is active.
+</Note>
+
+Both modes are idempotent: creating an address that already exists promotes it instead of failing, and promoting an existing admin does nothing. Creating an account provisions everything a usable account needs — its organization, the membership, and the default model configuration — exactly as signup does.
+
+In a container, run it inside the API service:
+
+```bash
+# docker compose
+docker compose exec api ./scripts/run_create_superadmin.sh --promote you@example.com
+
+# kubernetes
+kubectl exec deploy/<release>-web -- ./scripts/run_create_superadmin.sh --promote you@example.com
+```
+
+## Provision one at deploy time
+
+Set both variables **before the first migration runs** and the database migration creates `admin@$BRAND_ID` as a global admin, together with its organization and membership.
+
+| Variable | Secret | Notes |
+|---|---|---|
+| `BRAND_ID` | No | The mail domain, e.g. `example.com` — the account becomes `admin@example.com` |
+| `DOGRAH_SUPERADMIN_PASSWORD` | **Yes** | At least 8 characters, at most 72 bytes |
+
+```yaml docker-compose.yaml
+services:
+  api:
+    environment:
+      BRAND_ID: "example.com"
+      DOGRAH_SUPERADMIN_PASSWORD: "<a strong password>"
+```
+
+For Helm, set `config.brandId` and `secrets.superadminPassword`.
+
+<Warning>
+This runs **once**, when the migration is first applied. Changing either variable afterwards has no effect, and neither does re-running the migration — Alembic has already recorded the revision. If you migrate without these set, the step skips itself silently and you must use the command-line route instead.
+
+Rotate the password through the application (My Profile → Change Password), not by editing the environment.
+</Warning>
+
+The migration skips itself when either variable is empty, or when `AUTH_PROVIDER` is not `local`. It fails loudly, rather than creating a nonsense address, if `BRAND_ID` is not a mail domain — `example` is rejected, `example.com` is accepted.
+
+## Verify
+
+```bash
+docker compose exec postgres psql -U postgres -c \
+  "SELECT id, email, is_superuser FROM users WHERE is_superuser;"
+```
+
+An install with no rows here has no global admin, and Platform Settings will not appear in anyone's account menu.
+
+## Revoke
+
+There is no UI or command for revoking. Clear the flag directly:
+
+```sql
+UPDATE users SET is_superuser = false WHERE email = 'someone@example.com';
+```
+
+Be careful not to remove the last admin — nothing prevents it, and you would then need the command-line route to appoint a new one.

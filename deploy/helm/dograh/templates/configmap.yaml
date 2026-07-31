@@ -19,6 +19,12 @@ data:
   TURN_HOST: {{ .Values.config.turnHost | quote }}
   FASTAPI_WORKERS: {{ .Values.config.fastapiWorkers | quote }}
   ENABLE_SIGNUP: {{ .Values.config.enableSignup | quote }}
+  {{- /* Mail domain for the bootstrap global admin. Paired with
+         secrets.superadminPassword; migration c8a3f5b21e74 skips itself unless
+         both are set. Read by the migrate Job via dograh.backendEnvFrom. */}}
+  {{- if .Values.config.brandId }}
+  BRAND_ID: {{ .Values.config.brandId | quote }}
+  {{- end }}
   {{- /* MinIO endpoints derived from storage mode. */ -}}
   {{- if eq .Values.storage.mode "internalMinio" }}
   MINIO_ENDPOINT: {{ printf "%s:9000" (include "dograh.minioHost" .) | quote }}

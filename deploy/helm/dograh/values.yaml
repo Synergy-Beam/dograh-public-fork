@@ -118,6 +118,10 @@ config:
   turnHost: ""  # public hostname/IP of coturn (the LoadBalancer address)
   fastapiWorkers: 1  # informational only; web tier scales by pod, not in-pod workers
   enableSignup: true   # set false to 403 the /api/v1/auth/signup endpoint (invite-only lockdown)
+  # Mail domain for the bootstrap global admin, e.g. "go4rex.com" -> creates
+  # admin@go4rex.com on the first migrate. Requires secrets.superadminPassword;
+  # both blank means no bootstrap admin. Only applies when AUTH_PROVIDER=local.
+  brandId: ""
 
 # -----------------------------------------------------------------------------
 # Secrets — rendered into a Kubernetes Secret unless secrets.existingSecret is
@@ -145,6 +149,10 @@ secrets:
 
   # TURN REST API shared secret (matches coturn.staticAuthSecret below).
   turnSecret: ""
+
+  # Password for the bootstrap global admin admin@$BRAND_ID. Paired with
+  # config.brandId; consumed once, when migration c8a3f5b21e74 first applies.
+  superadminPassword: ""
 
   # Shared secret gating the ops health endpoints (/api/v1/health/active-calls,
   # /api/v1/health/autoscale-metric). REQUIRED when autoscaling.web.keda.enabled —

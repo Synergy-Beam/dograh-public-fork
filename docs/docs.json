@@ -167,6 +167,7 @@
               "deployment/introduction",
               "deployment/docker",
               "deployment/authentication",
+              "deployment/global-admin",
               "deployment/custom-domain",
               "deployment/scaling",
               "deployment/update",

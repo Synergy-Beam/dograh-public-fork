@@ -150,6 +150,13 @@ services:
       # Set to "false" in .env to disable public signup (invite-only installs).
       ENABLE_SIGNUP: "${ENABLE_SIGNUP:-true}"
 
+      # Bootstrap global admin, consumed by migration c8a3f5b21e74 (which runs
+      # from this container's entrypoint, scripts/start_services_docker.sh).
+      # Set both in .env to create admin@$BRAND_ID on first migrate; leave
+      # either blank to skip. BRAND_ID is the mail domain, e.g. "go4rex.com".
+      BRAND_ID: "${BRAND_ID:-}"
+      DOGRAH_SUPERADMIN_PASSWORD: "${DOGRAH_SUPERADMIN_PASSWORD:-}"
+
       # Public origin for this deployment. The API derives BACKEND_API_ENDPOINT,
       # MINIO_PUBLIC_ENDPOINT and TURN_HOST from PUBLIC_BASE_URL / PUBLIC_HOST when
       # they are not set explicitly (see api/constants.py), so a standard remote

@@ -4,36 +4,7 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="chore: create super admin">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/api/.env.example" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/db/user_client.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/db/user_client.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/routes/organization.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/routes/organization.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/routes/superuser.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/routes/superuser.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/schemas/auth.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/schemas/auth.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/services/auth/depends.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/services/auth/depends.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/tests/test_password_policy.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/tests/test_password_policy.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/tests/test_user_profile_routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/tests/test_user_profile_routes.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/utils/password_policy.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/utils/password_policy.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/api-reference/openapi.json" beforeDir="false" afterPath="$PROJECT_DIR$/docs/api-reference/openapi.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/deployment/authentication.mdx" beforeDir="false" afterPath="$PROJECT_DIR$/docs/deployment/authentication.mdx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/deployment/global-admin.mdx" beforeDir="false" afterPath="$PROJECT_DIR$/docs/deployment/global-admin.mdx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/developer/environment-variables.mdx" beforeDir="false" afterPath="$PROJECT_DIR$/docs/developer/environment-variables.mdx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docs/docs.json" beforeDir="false" afterPath="$PROJECT_DIR$/docs/docs.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/app/auth/login/LoginForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/auth/login/LoginForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/app/auth/login/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/auth/login/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/app/auth/signup/page.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/client/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/client/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/client/sdk.gen.ts" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/client/sdk.gen.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/client/types.gen.ts" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/client/types.gen.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/auth/AuthShell.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/auth/AuthShell.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AppLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AppLayout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AppSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AppSidebar.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/context/OrgConfigContext.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/context/OrgConfigContext.test.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/context/OrgConfigContext.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/context/OrgConfigContext.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/middleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/middleware.ts" afterDir="false" />
-    </list>
+    <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="chore: wip" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -190,7 +161,15 @@
       <option name="project" value="LOCAL" />
       <updated>1785492591902</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785502760587</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1785502760587</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -198,6 +177,7 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="chore: create super admin" />
-    <option name="LAST_COMMIT_MESSAGE" value="chore: create super admin" />
+    <MESSAGE value="chore: wip" />
+    <option name="LAST_COMMIT_MESSAGE" value="chore: wip" />
   </component>
 </project>

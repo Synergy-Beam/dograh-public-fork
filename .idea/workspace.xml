@@ -5,7 +5,17 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/ui/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/ui/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dograh-api.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dograh-api.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dograh-sdk.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dograh-sdk.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/pipecat-ai.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/api/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/constants.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/constants.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/services/organization_context.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/services/organization_context.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/SidebarOrganizationPicker.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/SidebarOrganizationPicker.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/ui/user-logo.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/ui/user-logo.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -45,24 +55,29 @@
 }</component>
   <component name="ProjectId" id="3HFyRUJ5ZvLjSFS3SlfxHNoCBcD" />
   <component name="ProjectViewState">
+    <option name="autoscrollFromSource" value="true" />
+    <option name="autoscrollToSource" value="true" />
     <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="openDirectoriesWithSingleClick" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "RunOnceActivity.MCP Project settings loaded": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
     "copilot.chat.legacySessionMetadata.migrated": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "feat/10338-organization-switcher",
     "junie.onboarding.icon.badge.shown": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.standard": "",
     "nodejs_package_manager_path": "npm",
     "settings.editor.selected.configurable": "settings.javascript.linters.eslint",
-    "to.speed.mode.migration.done": "true"
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "D:\\icc\\dograh\\ui\\node_modules\\typescript\\lib"
   }
 }]]></component>
   <component name="SharedIndexes">

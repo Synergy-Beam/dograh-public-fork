@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useUserOrganizations } from "@/hooks/useUserOrganizations";
 
-import { UserLogo } from "../ui/user-logo";
+import { OrganizationLogo } from "../ui/organization-logo";
 
 const SidebarOrganizationMenuHeader = ({ text }: { text: string }) => {
   return (
@@ -26,7 +26,7 @@ const SidebarOrganizationOption = ({
   icon,
   ...props
 }: {
-  organization: { id: number; name: string };
+  organization: string;
   icon: React.ReactNode | null;
 } & React.ComponentProps<"button">) => {
   return (
@@ -35,10 +35,10 @@ const SidebarOrganizationOption = ({
       {...props}
     >
       <div className="flex items-center gap-2">
-        <UserLogo name={organization.name} />
+        <OrganizationLogo name={organization} />
 
         <p className="font-normal text-sidebar-accent-foreground max-w-[135px] truncate text-ellipsis">
-          {organization.name}
+          {organization}
         </p>
       </div>
       {icon}
@@ -54,12 +54,12 @@ export const SidebarOrganizationPicker = ({
   const [isSwitching, setIsSwitching] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
 
-  const { currentOrganization, availableOrganizations } =
-    useUserOrganizations();
+  const organizations = useUserOrganizations();
 
-  if (!currentOrganization) {
+  if (!organizations) {
     return null;
   }
+  const { currentOrganization, availableOrganizations } = organizations;
 
   return (
     <div className="px-1">
@@ -76,8 +76,11 @@ export const SidebarOrganizationPicker = ({
               disabled={isSwitching}
             />
           ) : (
-            <Button className="w-full items-center justify-center bg-background border-2 border-primary-foreground !py-1.5 hover:bg-accent !px-1">
-              <UserLogo name={currentOrganization.name} />
+            <Button
+              disabled={isSwitching}
+              className="w-full items-center justify-center bg-background border-2 border-primary-foreground !py-1.5 hover:bg-accent !px-1"
+            >
+              <OrganizationLogo name={currentOrganization} />
             </Button>
           )}
         </DropdownMenuTrigger>
@@ -97,7 +100,7 @@ export const SidebarOrganizationPicker = ({
           )}
           {availableOrganizations.map((organization) => (
             <SidebarOrganizationOption
-              key={organization.id}
+              key={organization}
               onClick={() => {
                 setIsOpen(false);
                 setIsSwitching(true);

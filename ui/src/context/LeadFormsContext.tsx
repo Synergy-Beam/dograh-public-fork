@@ -1,16 +1,12 @@
 "use client";
 
 import posthog from "posthog-js";
-import { createContext, type ReactNode,useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, type ReactNode,useCallback, useContext, useMemo, useRef, useState } from "react";
 
-import { getWorkflowCountApiV1WorkflowCountGet } from "@/client/sdk.gen";
 import { EnterpriseModal } from "@/components/lead-forms/EnterpriseModal";
 import { HireExpertModal } from "@/components/lead-forms/HireExpertModal";
 import type { LeadSource } from "@/components/lead-forms/leadFieldOptions";
-import { OnboardingModal } from "@/components/lead-forms/OnboardingModal";
 import { PostHogEvent } from "@/constants/posthog-events";
-import { useOnboarding } from "@/context/OnboardingContext";
-import { useAuth } from "@/lib/auth";
 
 interface LeadFormsContextValue {
   openHireExpert: (source: LeadSource) => void;
@@ -30,62 +26,22 @@ export function LeadFormsProvider({ children }: { children: ReactNode }) {
   const [enterprisePrefill, setEnterprisePrefill] = useState<{ company?: string } | undefined>(undefined);
   const hasOpenedHireRef = useRef(false);
 
-  // ---- Post-signup onboarding gate ----
-  // Show the onboarding form ONCE per user, and ONLY to genuinely new users:
-  //   (a) the completion/skip flag is unset (server-backed onboarding state,
-  //       cross-device), AND
-  //   (b) the user has zero workflows (grandfathers out all existing users —
-  //       they already have workflows, so they never see this modal).
-  const { user, loading: authLoading } = useAuth();
-  const {
-    loading: onboardingLoading,
-    onboardingCompletedAt,
-    onboardingSkipped,
-    markOnboardingCompleted,
-  } = useOnboarding();
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
-  // Guard so the one-time workflow-count check runs at most once per mount.
-  const onboardingCheckedRef = useRef(false);
-  // Live view of the gate for the post-await re-check below.
-  const onboardingDoneRef = useRef(false);
-  onboardingDoneRef.current = Boolean(onboardingCompletedAt) || onboardingSkipped;
-
-  useEffect(() => {
-    if (authLoading || onboardingLoading || !user || onboardingCheckedRef.current) {
-      return;
-    }
-
-    onboardingCheckedRef.current = true;
-    if (onboardingDoneRef.current) return; // already done — never show
-
-    // Only brand-new users (no workflows yet) see the form. The count is
-    // org-scoped (the user's selected organization), so a new user joining an
-    // org that already has workflows is correctly grandfathered out. This costs
-    // one lightweight count query per session for users whose flag is still
-    // unset — an accepted trade for a server-authoritative, cross-device gate.
-    (async () => {
-      try {
-        const res = await getWorkflowCountApiV1WorkflowCountGet();
-        // Re-check the flag after the await: a completion elsewhere (another
-        // tab) may have stamped it while the count was in flight.
-        if (res.data?.total === 0 && !onboardingDoneRef.current) {
-          setOnboardingOpen(true);
-          posthog.capture(PostHogEvent.ONBOARDING_SHOWN);
-        }
-      } catch {
-        // If the count can't be fetched, do NOT show the modal — fail closed so
-        // existing users are never disrupted.
-      }
-    })();
-  }, [authLoading, onboardingLoading, user]);
-
-  const completeOnboarding = useCallback((skipped: boolean) => {
-    // Dismiss immediately, then persist the flag through OnboardingContext
-    // (optimistic local state closes the gate even if the server write lags;
-    // the write itself is best-effort and cross-device).
-    setOnboardingOpen(false);
-    markOnboardingCompleted({ skipped });
-  }, [markOnboardingCompleted]);
+  // The compulsory post-signup onboarding questionnaire has been removed.
+  //
+  // It asked every new user for persona, expected call volume, which provider
+  // they were migrating from and how they heard about Dograh, with no way to
+  // skip, and posted the answers plus their email address straight from the
+  // browser to https://api-leads.dograh.com — Dograh's own lead service, not
+  // this deployment's backend. On a self-hosted install that is someone else's
+  // marketing funnel sitting in front of our users' first session.
+  //
+  // Removed with it: the GET /api/v1/workflow/count query that gated it, and the
+  // ONBOARDING_SHOWN PostHog event.
+  //
+  // OnboardingContext stays — the same per-user record also drives one-time
+  // tooltips and milestone actions (seen_tooltips / completed_actions), which are
+  // local and useful. Only the questionnaire is gone. The onboarding-state route
+  // and its completed_at / skipped fields remain, unset from here on.
 
   const openHireExpert = useCallback((source: LeadSource) => {
     hasOpenedHireRef.current = true;
@@ -120,10 +76,6 @@ export function LeadFormsProvider({ children }: { children: ReactNode }) {
         onOpenChange={setEnterpriseOpen}
         source={enterpriseSource}
         prefill={enterprisePrefill}
-      />
-      <OnboardingModal
-        open={onboardingOpen}
-        onComplete={completeOnboarding}
       />
     </LeadFormsContext.Provider>
   );

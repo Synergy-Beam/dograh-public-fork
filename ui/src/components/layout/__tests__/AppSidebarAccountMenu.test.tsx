@@ -33,9 +33,6 @@ vi.mock("@/context/OrgConfigContext", () => ({ useOrgConfig: useOrgConfigMock })
 vi.mock("@/context/AppConfigContext", () => ({
   useAppConfig: () => ({ config: { uiVersion: null, apiVersion: null } }),
 }));
-vi.mock("@/context/LeadFormsContext", () => ({
-  useLeadForms: () => ({ openHireExpert: vi.fn() }),
-}));
 vi.mock("@/context/TelephonyConfigWarningsContext", () => ({
   useTelephonyConfigWarnings: () => ({ warnings: [] }),
 }));

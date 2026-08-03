@@ -5,8 +5,31 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="chore: wip">
-      <change beforePath="$PROJECT_DIR$/ui/src/app/workflow/[workflowId]/components/WorkflowEditorHeader.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/workflow/[workflowId]/components/WorkflowEditorHeader.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/app/auth/login/LoginForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/auth/login/LoginForm.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/app/handler/[...stack]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/handler/[...stack]/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/app/overview/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/overview/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/app/workflow/[workflowId]/RenderWorkflow.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/workflow/[workflowId]/RenderWorkflow.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/auth/AuthEnterpriseCTA.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/auth/AuthShell.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/auth/AuthShell.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AppLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AppLayout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AppSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AppSidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/__tests__/AppSidebarAccountMenu.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/__tests__/AppSidebarAccountMenu.test.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/CaptchaChallenge.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/EnterpriseLeadFields.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/EnterpriseModal.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/FormTrustLine.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/HireExpertModal.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/HireExpertNudge.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/LeadModalShell.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/MathCaptcha.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/PhoneField.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/detectCountry.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/isPersonalEmail.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/leadFieldOptions.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/onboardingServiceClient.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/submitLead.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/context/LeadFormsContext.tsx" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -54,61 +77,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.017098339082199" />
-      <entry key="MS500" value="1.4431908495974337" />
-      <entry key="S2" value="1.815920220743539" />
-      <entry key="S5" value="1.921847492080987" />
-      <entry key="S10" value="1.9601288934726353" />
-      <entry key="S30" value="1.9865297179215884" />
-      <entry key="S60" value="1.9946515375117728" />
-      <entry key="M2" value="2.0676001870446354" />
-      <entry key="M5" value="2.9992824223486485" />
-      <entry key="M10" value="5.450798220974899" />
-      <entry key="M15" value="8.076602249316872" />
-      <entry key="M30" value="14.612174416210857" />
-      <entry key="H1" value="22.30048967981225" />
-      <entry key="H2" value="28.905945701503672" />
-      <entry key="H4" value="33.39583189983765" />
-      <entry key="D1" value="37.97516401040458" />
-      <entry key="W1" value="38.85116914291144" />
+      <entry key="MS100" value="4.3140768912894126E-41" />
+      <entry key="MS500" value="8.452352024137623E-9" />
+      <entry key="S2" value="0.00958839107943555" />
+      <entry key="S5" value="0.15741170540598284" />
+      <entry key="S10" value="0.4646297136093895" />
+      <entry key="S30" value="2.0007737517695396" />
+      <entry key="S60" value="3.7558596597585727" />
+      <entry key="M2" value="5.399825416653022" />
+      <entry key="M5" value="6.883108584039163" />
+      <entry key="M10" value="8.21542466097868" />
+      <entry key="M15" value="9.89541065272203" />
+      <entry key="M30" value="15.611672197570996" />
+      <entry key="H1" value="24.211986938906737" />
+      <entry key="H2" value="32.67377920730099" />
+      <entry key="H4" value="38.8610615602017" />
+      <entry key="D1" value="45.4797948860295" />
+      <entry key="W1" value="46.778383810486915" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="9.125814313231151E-98" />
-      <entry key="S5" value="1.5279482719097457E-39" />
-      <entry key="S10" value="3.9090327680655294E-20" />
-      <entry key="S30" value="3.5042767112729864E-7" />
-      <entry key="S60" value="6.877573096368854E-4" />
-      <entry key="M2" value="0.03467483287768207" />
-      <entry key="M5" value="0.42610993682715836" />
-      <entry key="M10" value="1.1188500370864696" />
-      <entry key="M15" value="1.6212940282241557" />
-      <entry key="M30" value="2.4618619064899785" />
-      <entry key="H1" value="3.1072020276316077" />
-      <entry key="H2" value="3.5161336086041475" />
-      <entry key="H4" value="3.74771189359868" />
-      <entry key="D1" value="3.956420402974037" />
-      <entry key="W1" value="3.993735546916511" />
+      <entry key="MS100" value="1.0000000634448722" />
+      <entry key="MS500" value="1.0414527274209666" />
+      <entry key="S2" value="1.7325870410076671" />
+      <entry key="S5" value="2.5548969143782694" />
+      <entry key="S10" value="3.231712633395053" />
+      <entry key="S30" value="5.0002258268316" />
+      <entry key="S60" value="6.38897712963523" />
+      <entry key="M2" value="7.483407331893358" />
+      <entry key="M5" value="8.342567034266573" />
+      <entry key="M10" value="8.826974832152697" />
+      <entry key="M15" value="9.232529648229866" />
+      <entry key="M30" value="10.200909332971586" />
+      <entry key="H1" value="11.214789928903091" />
+      <entry key="H2" value="11.978280382185886" />
+      <entry key="H4" value="12.451462861123911" />
+      <entry key="D1" value="12.90280646541286" />
+      <entry key="W1" value="12.985966260404208" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.7422179752683706" />
-      <entry key="MS500" value="1.2885466004412847" />
-      <entry key="S2" value="1.7527715777465998" />
-      <entry key="S5" value="1.8936713010478372" />
-      <entry key="S10" value="1.9455076071505932" />
-      <entry key="S30" value="1.9815331228459778" />
-      <entry key="S60" value="1.992815728356708" />
-      <entry key="M2" value="2.1007640753932133" />
-      <entry key="M5" value="3.4235097261115257" />
-      <entry key="M10" value="6.567434254033236" />
-      <entry key="M15" value="9.695783455020205" />
-      <entry key="M30" value="17.072446924795454" />
-      <entry key="H1" value="25.406691662322444" />
-      <entry key="H2" value="32.42151319312983" />
-      <entry key="H4" value="37.143241701587925" />
-      <entry key="D1" value="41.93153116213644" />
-      <entry key="W1" value="42.84489700765757" />
+      <entry key="MS100" value="6.398410495050943E-4" />
+      <entry key="MS500" value="0.2440412118866977" />
+      <entry key="S2" value="1.2018144490780645" />
+      <entry key="S5" value="2.31944667804796" />
+      <entry key="S10" value="3.419617028215972" />
+      <entry key="S30" value="6.839228561003878" />
+      <entry key="S60" value="10.035224673962862" />
+      <entry key="M2" value="12.816646030312093" />
+      <entry key="M5" value="15.195243631459467" />
+      <entry key="M10" value="17.026142593740087" />
+      <entry key="M15" value="19.11655431869925" />
+      <entry key="M30" value="25.806253819741762" />
+      <entry key="H1" value="35.42328473284553" />
+      <entry key="H2" value="44.65018959368996" />
+      <entry key="H4" value="51.31155076404257" />
+      <entry key="D1" value="58.38243288575755" />
+      <entry key="W1" value="59.7643258406801" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -212,7 +235,15 @@
       <option name="project" value="LOCAL" />
       <updated>1785747905605</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785748167174</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1785748167174</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

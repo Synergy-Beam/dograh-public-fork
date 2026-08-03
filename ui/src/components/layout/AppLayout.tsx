@@ -8,7 +8,6 @@ import React, { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { useAppConfig } from "@/context/AppConfigContext";
-import { LeadFormsProvider } from "@/context/LeadFormsContext";
 
 import { AppSidebar } from "./AppSidebar";
 
@@ -23,8 +22,8 @@ function AppHeader() {
     // is upstream marketing rather than anything a branded deployment wants.
     // Without this the desktop layout would keep an empty bordered strip.
     //
-    // The GitHubStarBadge component still exists and is used on the overview
-    // page; it was removed from here and from the workflow editor header.
+    // GitHubStarBadge was removed from here, from the workflow editor header, and
+    // from the overview page, so the component itself now has no callers.
     <header className="sticky top-0 z-50 flex items-center justify-between border-b border-border/60 bg-background/70 px-4 py-2 backdrop-blur-md supports-[backdrop-filter]:bg-background/55 md:hidden">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={toggleSidebar} aria-label="Open menu" className="md:hidden">
@@ -107,7 +106,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   return (
     <SidebarProvider defaultOpen>
       {shouldShowSidebar ? (
-        <LeadFormsProvider>
+        <>
           <div className="flex min-h-screen w-full">
             <AppSidebar />
             <SidebarInset className="flex-1">
@@ -141,7 +140,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
               </main>
             </SidebarInset>
           </div>
-        </LeadFormsProvider>
+        </>
       ) : (
         <div className="app-surface w-full flex-1">
           <BackendStatusBanner />

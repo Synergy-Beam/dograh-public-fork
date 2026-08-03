@@ -20,7 +20,6 @@ import {
   Settings,
   TrendingUp,
   User,
-  UserRound,
   Workflow,
   Wrench,
 } from "lucide-react";
@@ -56,7 +55,6 @@ import {
 } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAppConfig } from "@/context/AppConfigContext";
-import { useLeadForms } from "@/context/LeadFormsContext";
 import { useOrgConfig } from "@/context/OrgConfigContext";
 import { useTelephonyConfigWarnings } from "@/context/TelephonyConfigWarningsContext";
 import { useLatestReleaseVersion } from "@/hooks/useLatestReleaseVersion";
@@ -162,7 +160,6 @@ export function AppSidebar() {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const { provider, logout, user } = useAuth();
   const { config } = useAppConfig();
-  const { openHireExpert } = useLeadForms();
   const { profile, isSuperuser } = useOrgConfig();
   const {
     telnyxMissingWebhookPublicKeyCount,
@@ -313,34 +310,9 @@ export function AppSidebar() {
     </Button>
   );
 
-  // "Hire an Expert" CTA, rendered INSIDE the shared footer pill next to the
-  // profile icon. Expanded: label pill filling the row. Collapsed: icon-only.
-  const hireExpertButton = isCollapsed ? (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          size="icon"
-          className="h-7 w-7 rounded-full"
-          onClick={() => openHireExpert("sidebar")}
-          aria-label="Hire an Expert"
-        >
-          <UserRound className="h-3.5 w-3.5" />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="right">
-        <p>Hire an Expert</p>
-      </TooltipContent>
-    </Tooltip>
-  ) : (
-    <Button
-      size="sm"
-      className="h-7 gap-1.5 rounded-full px-3 text-xs"
-      onClick={() => openHireExpert("sidebar")}
-    >
-      <UserRound className="h-3.5 w-3.5" />
-      Hire an Expert
-    </Button>
-  );
+  // The "Hire an Expert" CTA used to sit in the footer pill beside the profile
+  // chip. It opened a lead form that posted to api-leads.dograh.com, so it went
+  // with the rest of the upstream lead capture.
 
   return (
     <Sidebar collapsible="icon" variant="floating" className="app-sidebar-dock py-4">
@@ -448,10 +420,16 @@ export function AppSidebar() {
             identical blocks branching on `provider`, which is how the local one
             silently ended up without an "Account settings" entry at all.
           */}
+          {/*
+            The pill is sized to its contents now. It used to be a full-width
+            justify-between row pairing this chip with the "Hire an Expert"
+            button; with that gone, a stretched container would leave the avatar
+            marooned at one end of an empty bar.
+          */}
           <div
             className={cn(
-              "flex items-center justify-between gap-1 rounded-full border border-border/60 bg-muted/30 p-1",
-              isCollapsed && "flex-col"
+              "flex w-fit items-center gap-1 rounded-full border border-border/60 bg-muted/30 p-1",
+              isCollapsed && "mx-auto flex-col"
             )}
           >
             <DropdownMenu>
@@ -503,7 +481,6 @@ export function AppSidebar() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            {hireExpertButton}
           </div>
 
           {/*

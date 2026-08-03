@@ -51,7 +51,7 @@ export const SidebarOrganizationPicker = ({
 }: {
   collapse: boolean;
 }) => {
-  const [isSwitching, setIsSwitching] = useState(false);
+  const [isSwitching, setIsSwitching] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
 
   const { currentOrganization, availableOrganizations } =

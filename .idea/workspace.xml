@@ -5,7 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="chore: wip">
-      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AppSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AppSidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AccountSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AccountSidebar.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

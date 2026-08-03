@@ -123,12 +123,32 @@ describe("AppSidebar account menu", () => {
     expect(screen.getByText("Sign out")).toBeDefined();
   });
 
-  it("shows the address, without a name line above it", () => {
+  it("shows the address in the popover, without a name line above it", () => {
     setup();
 
     expect(screen.getByText("ada@dev.com")).toBeDefined();
-    // The design's popover label is the address only.
-    expect(screen.queryByText("Ada Lovelace")).toBeNull();
+    // The popover label is the address only; the name lives in the footer pill.
+    const label = screen.getByText("ada@dev.com").parentElement;
+    expect(label?.textContent).toBe("ada@dev.com");
+  });
+
+  it("shows the full name beside the avatar in the footer pill", () => {
+    setup();
+
+    expect(screen.getByText("Ada Lovelace")).toBeDefined();
+  });
+
+  it("falls back to the provider's display name for the footer pill", () => {
+    useAuthMock.mockReturnValue({
+      provider: "local",
+      logout: vi.fn(),
+      user: { displayName: "Grace Hopper", email: "grace@dev.com" },
+    });
+    useOrgConfigMock.mockReturnValue({ profile: null, isSuperuser: false, loading: true });
+
+    render(<AppSidebar />);
+
+    expect(screen.getByText("Grace Hopper")).toBeDefined();
   });
 
   it("keeps the theme toggle in the footer, not in the popover", () => {
@@ -171,7 +191,7 @@ describe("AppSidebar account menu", () => {
     expect(screen.queryByText("Sign-in & security")).toBeNull();
   });
 
-  it("falls back to the auth address while the profile is still loading", () => {
+  it("uses different sources for the popover address and the pill name", () => {
     useAuthMock.mockReturnValue({
       provider: "local",
       logout: vi.fn(),
@@ -181,11 +201,11 @@ describe("AppSidebar account menu", () => {
 
     render(<AppSidebar />);
 
-    // The label must resolve to the address, never to displayName — those were
-    // once the same fallback chain, which printed one string as both name and
-    // username.
+    // The popover label must resolve to the address, never to displayName —
+    // those were once the same fallback chain, which printed one string twice.
     expect(screen.getByText("grace@dev.com")).toBeDefined();
-    expect(screen.queryByText("Grace Hopper")).toBeNull();
+    expect(screen.getByText("Grace Hopper")).toBeDefined();
+    expect(screen.getAllByText("Grace Hopper")).toHaveLength(1);
   });
 
   it("derives the chip initials from the name, not the email local part", () => {

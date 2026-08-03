@@ -427,7 +427,7 @@ export function AppSidebar() {
             with a single chip inside makes it a ring around the avatar.
           */}
           <div className="flex justify-center">
-            <div className="flex w-fit items-center rounded-full border border-border/60 bg-muted/30 p-1">
+            <div className="flex w-fit max-w-full items-center gap-2 rounded-full border border-border/60 bg-muted/30 p-1">
               <DropdownMenu>
               <DropdownMenuTrigger asChild>{userChipTrigger}</DropdownMenuTrigger>
               <DropdownMenuContent side="top" align="start" className="w-56">
@@ -477,6 +477,18 @@ export function AppSidebar() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
               </DropdownMenu>
+
+              {/*
+                The name fills the space the "Hire an Expert" button used to
+                occupy. Hidden when collapsed, where only the avatar fits, and
+                truncated because the container hugs its contents — a long name
+                would otherwise push the pill past the sidebar's width.
+              */}
+              {!isCollapsed && fullName && (
+                <span className="min-w-0 truncate pr-2 text-xs font-medium">
+                  {fullName}
+                </span>
+              )}
             </div>
           </div>
 

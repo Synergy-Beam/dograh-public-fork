@@ -28,6 +28,10 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/lib/auth", () => ({ useAuth: useAuthMock }));
 vi.mock("@/context/OrgConfigContext", () => ({ useOrgConfig: useOrgConfigMock }));
+vi.mock("@/context/AppConfigContext", () => ({
+  useAppConfig: () => ({ config: { uiVersion: "1.42.0", apiVersion: "1.42.0" } }),
+}));
+vi.mock("@/components/BrandLogo", () => ({ BrandLogo: () => <span>logo</span> }));
 vi.mock("@/components/ThemeSwitcher", () => ({
   default: () => <button type="button">Dark Mode</button>,
 }));
@@ -66,6 +70,12 @@ describe("AccountSidebar", () => {
     expect(screen.getByText("Back Workflow")).toBeDefined();
     expect(screen.getByText("Sign out")).toBeDefined();
     expect(screen.getByText("Dark Mode")).toBeDefined();
+  });
+
+  it("shows the build version, as the main sidebar does", () => {
+    setup();
+
+    expect(screen.getByText("v1.42.0")).toBeDefined();
   });
 
   it("hides User Management from a non-admin", () => {

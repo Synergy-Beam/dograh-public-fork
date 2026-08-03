@@ -135,6 +135,7 @@ export function ChangePasswordSection() {
                         type="password"
                         autoComplete="new-password"
                         value={newPassword}
+                        placeholder={"Enter password"}
                         onChange={(event) => setNewPassword(event.target.value)}
                         aria-invalid={invalidField === "newPassword"}
                         className={cn(invalidField === "newPassword" && "border-destructive")}
@@ -147,6 +148,7 @@ export function ChangePasswordSection() {
                         type="password"
                         autoComplete="new-password"
                         value={confirmPassword}
+                        placeholder={"Enter password"}
                         onChange={(event) => setConfirmPassword(event.target.value)}
                         aria-invalid={invalidField === "confirmPassword"}
                         className={cn(invalidField === "confirmPassword" && "border-destructive")}

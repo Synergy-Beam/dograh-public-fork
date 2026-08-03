@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import ThemeToggle from "@/components/ThemeSwitcher";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +19,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { useAppConfig } from "@/context/AppConfigContext";
 import { useOrgConfig } from "@/context/OrgConfigContext";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -44,6 +46,7 @@ export function AccountSidebar() {
   const router = useRouter();
   const { logout } = useAuth();
   const { isSuperuser } = useOrgConfig();
+  const { config } = useAppConfig();
 
   const visibleItems = ACCOUNT_NAV_ITEMS.filter(
     (item) => !item.adminOnly || isSuperuser
@@ -52,6 +55,26 @@ export function AccountSidebar() {
   return (
     <Sidebar variant="floating" className="app-sidebar-dock py-4">
       <SidebarHeader className="px-2 py-3 notranslate" translate="no">
+        {/*
+          Logo and version, matching the main sidebar's header — the design keeps
+          this row on the account screens too. The version comes from
+          AppConfigContext, the same source AppSidebar reads, so the two can never
+          disagree.
+        */}
+        <div className="mb-3 flex items-center gap-2 px-1">
+          <Link href="/" className="notranslate flex items-center gap-2" translate="no">
+            <BrandLogo mark className="h-6" />
+            {config?.uiVersion && (
+              <span
+                className="notranslate text-xs font-normal text-muted-foreground"
+                translate="no"
+              >
+                v{config.uiVersion}
+              </span>
+            )}
+          </Link>
+        </div>
+
         {/* A filled button in the design, not a quiet ghost row. */}
         <Button
           className="h-10 w-full justify-center gap-2 rounded-lg text-sm font-medium"

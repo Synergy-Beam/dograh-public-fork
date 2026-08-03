@@ -80,9 +80,6 @@ export function ProfileSection({
                     aria-readonly
                     className="bg-muted/40 text-muted-foreground focus-visible:border-input focus-visible:ring-0"
                 />
-                <p className="text-xs text-muted-foreground">
-                    Your username is your email address and cannot be changed.
-                </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">

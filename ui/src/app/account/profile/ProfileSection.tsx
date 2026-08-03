@@ -75,9 +75,10 @@ export function ProfileSection({
                 <Input
                     id="username"
                     value={profile.email ?? ""}
-                    readOnly
                     disabled
-                    className="bg-muted/40"
+                    readOnly
+                    aria-readonly
+                    className="bg-muted/40 text-muted-foreground focus-visible:border-input focus-visible:ring-0"
                 />
                 <p className="text-xs text-muted-foreground">
                     Your username is your email address and cannot be changed.
@@ -90,6 +91,7 @@ export function ProfileSection({
                     <Input
                         id="first-name"
                         value={firstName}
+                        placeholder={"First name"}
                         onChange={(event) => setFirstName(event.target.value)}
                         aria-invalid={invalidField === "firstName"}
                         className={cn(invalidField === "firstName" && "border-destructive")}
@@ -100,6 +102,7 @@ export function ProfileSection({
                     <Input
                         id="last-name"
                         value={lastName}
+                        placeholder={"Last name"}
                         onChange={(event) => setLastName(event.target.value)}
                         aria-invalid={invalidField === "lastName"}
                         className={cn(invalidField === "lastName" && "border-destructive")}

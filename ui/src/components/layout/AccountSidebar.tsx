@@ -123,9 +123,15 @@ export function AccountSidebar() {
           <LogOut className="h-4 w-4 shrink-0" />
           Sign out
         </Button>
-        {/* Icon only, matching the design — no "Dark Mode" label here. */}
-        <div className="notranslate px-2" translate="no">
-          <ThemeToggle className="h-8 w-8 rounded-full hover:bg-accent hover:text-accent-foreground" />
+        {/*
+          Icon only and centred on its own row below Sign out, which is how both
+          the design and the main sidebar place it. It was left-aligned here
+          because the wrapper only carried padding, with nothing centring it.
+        */}
+        <div className="mt-1 flex justify-center">
+          <div className="notranslate" translate="no">
+            <ThemeToggle className="rounded-full hover:bg-accent hover:text-accent-foreground" />
+          </div>
         </div>
       </SidebarFooter>
     </Sidebar>

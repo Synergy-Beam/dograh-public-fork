@@ -5,31 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="chore: wip">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/app/auth/login/LoginForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/auth/login/LoginForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/app/handler/[...stack]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/handler/[...stack]/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/app/overview/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/overview/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/app/workflow/[workflowId]/RenderWorkflow.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/app/workflow/[workflowId]/RenderWorkflow.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/auth/AuthEnterpriseCTA.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/auth/AuthShell.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/auth/AuthShell.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AppLayout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AppLayout.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AppSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AppSidebar.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/__tests__/AppSidebarAccountMenu.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/__tests__/AppSidebarAccountMenu.test.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/CaptchaChallenge.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/EnterpriseLeadFields.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/EnterpriseModal.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/FormTrustLine.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/HireExpertModal.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/HireExpertNudge.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/LeadModalShell.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/MathCaptcha.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/PhoneField.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/detectCountry.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/isPersonalEmail.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/leadFieldOptions.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/onboardingServiceClient.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/lead-forms/submitLead.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/context/LeadFormsContext.tsx" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -243,7 +219,15 @@
       <option name="project" value="LOCAL" />
       <updated>1785748167174</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785749769710</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1785749769711</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

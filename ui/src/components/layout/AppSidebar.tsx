@@ -419,20 +419,16 @@ export function AppSidebar() {
             One popover for both auth providers. This used to be two nearly
             identical blocks branching on `provider`, which is how the local one
             silently ended up without an "Account settings" entry at all.
-          */}
-          {/*
-            The pill is sized to its contents now. It used to be a full-width
+
+            The bordered container is kept and centred. It used to be a full-width
             justify-between row pairing this chip with the "Hire an Expert"
-            button; with that gone, a stretched container would leave the avatar
-            marooned at one end of an empty bar.
+            button; with that button gone it would have left the avatar marooned
+            at one end of an empty bar, so it is now sized to its contents — which
+            with a single chip inside makes it a ring around the avatar.
           */}
-          <div
-            className={cn(
-              "flex w-fit items-center gap-1 rounded-full border border-border/60 bg-muted/30 p-1",
-              isCollapsed && "mx-auto flex-col"
-            )}
-          >
-            <DropdownMenu>
+          <div className="flex justify-center">
+            <div className="flex w-fit items-center rounded-full border border-border/60 bg-muted/30 p-1">
+              <DropdownMenu>
               <DropdownMenuTrigger asChild>{userChipTrigger}</DropdownMenuTrigger>
               <DropdownMenuContent side="top" align="start" className="w-56">
                 {/* Per the design: the address only, no name line above it. */}
@@ -480,7 +476,8 @@ export function AppSidebar() {
                   Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu>
+              </DropdownMenu>
+            </div>
           </div>
 
           {/*

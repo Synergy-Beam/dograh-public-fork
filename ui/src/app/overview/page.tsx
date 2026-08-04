@@ -2,45 +2,45 @@
 
 import Link from 'next/link';
 
-import { GitHubStarBadge } from '@/components/layout/GitHubStarBadge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useOrgConfig } from '@/context/OrgConfigContext';
 import { useAuth } from '@/lib/auth';
 
 export default function OverviewPage() {
-    const { user, provider } = useAuth();
-    const isOSSMode = provider !== 'stack';
+    const { user } = useAuth();
+    const { profile } = useOrgConfig();
+
+    const name = profile && profile.first_name
+      ? `${profile.first_name} ${profile.last_name || ''}`
+      : user && user.displayName ? user.displayName.split(' ')[0] || '' : undefined;
+
+    const fullName =
+        name ? name.trim() : undefined;
 
     return (
         <div className="container mx-auto px-4 py-8">
             <div className="max-w-4xl mx-auto">
-                {/* Welcome Card */}
+                {/*
+                  Welcome card. This used to branch on deployment mode: self-hosted
+                  installs got "Welcome to Dograh", a line pitching the project as
+                  an open source alternative to Vapi, and a "Star us on GitHub"
+                  button. All three spoke for dograh-hq rather than for this
+                  deployment, so the greeting is now the same everywhere.
+
+                  The name comes from the Dograh profile first — that is the one a
+                  local user can actually set, on /account/profile — and falls back
+                  to whatever the auth provider supplies.
+                */}
                 <Card className="mb-8">
                     <CardHeader>
                         <CardTitle className="text-3xl">
-                            {isOSSMode ? (
-                                "Welcome to Dograh"
-                            ) : (
-                                `Welcome${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`
-                            )}
+                            {fullName ? `Welcome, ${fullName}!` : 'Welcome!'}
                         </CardTitle>
                         <CardDescription className="text-lg mt-2">
-                            {isOSSMode ? (
-                                <>
-                                    Open source alternative to Vapi. Help us support the project by giving us a star on GitHub.
-                                </>
-                            ) : (
-                                "Get started with building voice AI workflows"
-                            )}
+                            Get started with building voice AI workflows
                         </CardDescription>
                     </CardHeader>
-                    <CardContent>
-                        {isOSSMode && (
-                            <div className="mb-6">
-                                <GitHubStarBadge label="Star us on GitHub" showCount source="overview_page" />
-                            </div>
-                        )}
-                    </CardContent>
                 </Card>
 
                 {/* Quick Actions */}

@@ -5,16 +5,22 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from loguru import logger
 from pydantic import BaseModel, ValidationError
 
+from api.constants import AUTH_PROVIDER
 from api.db import db_client
 from api.db.models import (
     UserModel,
 )
 from api.schemas.onboarding_state import OnboardingState, OnboardingStateUpdate
+from api.schemas.user_profile import (
+    ChangePasswordRequest,
+    ProfileResponse,
+    ProfileUpdateRequest,
+)
 from api.schemas.workflow_configurations import (
     WorkflowConfigurationDefaults,
     get_default_workflow_configurations,
 )
-from api.services.auth.depends import get_user
+from api.services.auth.depends import get_user, require_local_auth
 from api.services.configuration.ai_model_configuration import (
     convert_legacy_ai_model_configuration_to_v2,
     get_resolved_ai_model_configuration,
@@ -38,6 +44,8 @@ from api.services.user_onboarding import (
     get_onboarding_state,
     update_onboarding_state,
 )
+from api.utils.auth import hash_password, verify_password
+from api.utils.password_policy import PasswordPolicyError, validate_password
 
 router = APIRouter(prefix="/user")
 
@@ -94,6 +102,98 @@ async def get_auth_user(
         "id": user.id,
         "is_superuser": user.is_superuser,
     }
+
+
+def _can_change_password(user: UserModel) -> bool:
+    """Whether this account owns its own password.
+
+    False under a hosted provider (identity lives there) and false for any
+    account with no hash, e.g. one created through Stack Auth.
+    """
+    return AUTH_PROVIDER == "local" and bool(user.password_hash)
+
+
+def _profile_response(user: UserModel) -> ProfileResponse:
+    return ProfileResponse(
+        id=user.id,
+        email=user.email,
+        first_name=user.first_name,
+        last_name=user.last_name,
+        is_superuser=bool(user.is_superuser),
+        auth_provider=AUTH_PROVIDER,
+        can_change_password=_can_change_password(user),
+    )
+
+
+@router.get("/profile")
+async def get_profile(user: UserModel = Depends(get_user)) -> ProfileResponse:
+    """Everything the account menu and the profile page need, in one call.
+
+    Supersedes GET /user/auth/user for UI purposes: that endpoint returns only
+    {id, is_superuser}, so the frontend had to fetch identity separately.
+    """
+    return _profile_response(user)
+
+
+@router.put("/profile")
+async def update_profile(
+    request: ProfileUpdateRequest,
+    user: UserModel = Depends(get_user),
+) -> ProfileResponse:
+    """Update the user's own first and last name.
+
+    Email is not updatable here. It is the login identifier and, under a hosted
+    provider, is synced from that provider on every request
+    (services/auth/depends.py), so a local edit would be silently reverted.
+    """
+    await db_client.update_user_names(user.id, request.first_name, request.last_name)
+
+    # The ORM instance predates the UPDATE, so reflect the new values rather than
+    # re-reading the row.
+    user.first_name = request.first_name
+    user.last_name = request.last_name
+    return _profile_response(user)
+
+
+@router.post(
+    "/password",
+    status_code=204,
+    dependencies=[Depends(require_local_auth)],
+)
+async def change_password(
+    request: ChangePasswordRequest,
+    user: UserModel = Depends(get_user),
+) -> None:
+    """Change the caller's own password.
+
+    require_local_auth makes this 404 under a hosted provider; the UI should hide
+    the section based on can_change_password instead of relying on that.
+    """
+    if not user.password_hash:
+        # Local mode, but this account has no local password — it was created
+        # through a provider. Nothing to replace.
+        raise HTTPException(
+            status_code=400,
+            detail="This account does not use a password.",
+        )
+
+    try:
+        validate_password(request.new_password)
+    except PasswordPolicyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    # Compared against the stored hash rather than trusting the client, which
+    # cannot know the current password's hash.
+    if verify_password(request.new_password, user.password_hash):
+        raise HTTPException(
+            status_code=400,
+            detail="New password must be different.",
+        )
+
+    await db_client.update_user_password_hash(
+        user.id, hash_password(request.new_password)
+    )
+    logger.info("Password changed for user {}", user.id)
 
 
 class UserConfigurationRequestResponseSchema(BaseModel):

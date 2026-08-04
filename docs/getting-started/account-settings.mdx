@@ -1,0 +1,50 @@
+---
+title: "Your account"
+description: "Open the account menu, edit your profile, and change your password"
+---
+
+Your account lives behind the circle with your initials at the bottom of the left sidebar.
+
+## The account menu
+
+Click your initials. The popover shows the email you sign in with, then:
+
+| Entry | What it does |
+|---|---|
+| **Account Settings** | Opens your profile and, for global admins, user management |
+| **Platform Settings** | Organization-wide configuration. Only global admins see this |
+| **Sign out** | Ends your session |
+
+The light and dark mode switch sits just below, at the very bottom of the sidebar.
+
+<Note>
+Not seeing **Platform Settings**? It is limited to global admins. See [Global admin](/deployment/global-admin) for what the role covers and how it is granted.
+</Note>
+
+## Account Settings
+
+**Account Settings** replaces the sidebar with its own, holding **Profile** and — for global admins — **User Management**. **Back Workflow** at the top returns you to the app.
+
+### Profile
+
+Your username is the email address you sign in with. It is shown for reference and cannot be edited: it identifies your account, and on installs using a hosted auth provider it is synced from there on every request.
+
+First and last name are yours to change. Both are required — saving with either blank is rejected — and the **Save** button under them applies only to this section.
+
+### Changing your password
+
+The **Change Password** section sits on the same page, with its own **Save**.
+
+Above the fields, **Password must contain** lists the requirements and ticks them off as you type. A password has to satisfy all of them, and it has to differ from your current one.
+
+Fill in **New Password** and **Confirm Password** identically. If they differ you'll be told so before anything is sent.
+
+<Note>
+No **Change Password** section? Then your install delegates sign-in to a hosted provider, which owns your password. Use **Sign-in & security** in the account menu instead — it opens that provider's own page.
+</Note>
+
+## Adding people
+
+There is no self-service sign-up. A global admin creates accounts, then passes on the email and password directly.
+
+Everyone whose email shares a domain lands in the same workspace and sees the same agents, phone numbers and recordings — see [Organizations and email domains](/deployment/authentication#organizations-and-email-domains).

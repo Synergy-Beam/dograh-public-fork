@@ -12,13 +12,14 @@ import {
   FileText,
   Home,
   Key,
+  KeyRound,
   LogOut,
   type LucideIcon,
   Megaphone,
   Phone,
   Settings,
   TrendingUp,
-  UserRound,
+  User,
   Workflow,
   Wrench,
 } from "lucide-react";
@@ -54,7 +55,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAppConfig } from "@/context/AppConfigContext";
-import { useLeadForms } from "@/context/LeadFormsContext";
+import { useOrgConfig } from "@/context/OrgConfigContext";
 import { useTelephonyConfigWarnings } from "@/context/TelephonyConfigWarningsContext";
 import { useLatestReleaseVersion } from "@/hooks/useLatestReleaseVersion";
 import type { LocalUser } from "@/lib/auth";
@@ -159,7 +160,7 @@ export function AppSidebar() {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const { provider, logout, user } = useAuth();
   const { config } = useAppConfig();
-  const { openHireExpert } = useLeadForms();
+  const { profile, isSuperuser } = useOrgConfig();
   const {
     telnyxMissingWebhookPublicKeyCount,
     vonageMissingSignatureSecretCount,
@@ -270,9 +271,30 @@ export function AppSidebar() {
     (user as { primaryEmail?: string } | undefined)?.primaryEmail ||
     (user as LocalUser | undefined)?.email ||
     "";
+
+  // Prefer the Dograh profile, which is provider-agnostic and editable on
+  // /account/profile, and fall back to whatever the auth provider gave us while
+  // it is still loading.
+  const fullName =
+    [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
+    user?.displayName ||
+    "";
+
+  // Shown as the account's identifier. There is no username column; email is it.
+  // Deliberately not falling back to displayIdentity: that starts with
+  // displayName, so before the profile loads the popover would print the same
+  // string twice, once as the name and once as the username.
+  const username =
+    profile?.email ||
+    (user as { primaryEmail?: string } | undefined)?.primaryEmail ||
+    (user as LocalUser | undefined)?.email ||
+    "";
+
+  // Initials come from the name when we have one, so "Ada Lovelace" gives AL
+  // rather than the AD that the email local-part would produce.
   const userInitials =
-    displayIdentity
-      .split(/[\s@]/)
+    (fullName || displayIdentity)
+      .split(/[\s@.]/)
       .filter(Boolean)
       .slice(0, 2)
       .map((s: string) => s[0]?.toUpperCase())
@@ -288,34 +310,9 @@ export function AppSidebar() {
     </Button>
   );
 
-  // "Hire an Expert" CTA, rendered INSIDE the shared footer pill next to the
-  // profile icon. Expanded: label pill filling the row. Collapsed: icon-only.
-  const hireExpertButton = isCollapsed ? (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          size="icon"
-          className="h-7 w-7 rounded-full"
-          onClick={() => openHireExpert("sidebar")}
-          aria-label="Hire an Expert"
-        >
-          <UserRound className="h-3.5 w-3.5" />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="right">
-        <p>Hire an Expert</p>
-      </TooltipContent>
-    </Tooltip>
-  ) : (
-    <Button
-      size="sm"
-      className="h-7 gap-1.5 rounded-full px-3 text-xs"
-      onClick={() => openHireExpert("sidebar")}
-    >
-      <UserRound className="h-3.5 w-3.5" />
-      Hire an Expert
-    </Button>
-  );
+  // The "Hire an Expert" CTA used to sit in the footer pill beside the profile
+  // chip. It opened a lead form that posted to api-leads.dograh.com, so it went
+  // with the rest of the upstream lead capture.
 
   return (
     <Sidebar collapsible="icon" variant="floating" className="app-sidebar-dock py-4">
@@ -418,81 +415,88 @@ export function AppSidebar() {
         translate="no"
       >
         <div className="space-y-2">
-          {provider !== "stack" && (
-            <div
-              className={cn(
-                "flex items-center justify-between gap-1 rounded-full border border-border/60 bg-muted/30 p-1",
-                isCollapsed && "flex-col"
-              )}
-            >
+          {/*
+            One popover for both auth providers. This used to be two nearly
+            identical blocks branching on `provider`, which is how the local one
+            silently ended up without an "Account settings" entry at all.
+
+            The bordered container is kept and centred. It used to be a full-width
+            justify-between row pairing this chip with the "Hire an Expert"
+            button; with that button gone it would have left the avatar marooned
+            at one end of an empty bar, so it is now sized to its contents — which
+            with a single chip inside makes it a ring around the avatar.
+          */}
+          <div className="flex justify-center">
+            <div className="flex w-fit max-w-full items-center gap-2 rounded-full border border-border/60 bg-muted/30 p-1">
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  {userChipTrigger}
-                </DropdownMenuTrigger>
-                <DropdownMenuContent side="top" align="start" className="w-56">
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      {(user as LocalUser | undefined)?.email && (
-                        <p className="text-xs text-muted-foreground">{(user as LocalUser).email}</p>
-                      )}
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => router.push("/settings")} className="cursor-pointer">
+              <DropdownMenuTrigger asChild>{userChipTrigger}</DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" className="w-56">
+                {/* Per the design: the address only, no name line above it. */}
+                <DropdownMenuLabel className="font-normal">
+                  <p className="text-xs text-muted-foreground">{username}</p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => router.push("/account/profile")}
+                  className="cursor-pointer"
+                >
+                  <User className="mr-2 h-4 w-4" />
+                  Account Settings
+                </DropdownMenuItem>
+                {/*
+                  Not in the design, which only depicts local mode. Kept because
+                  Stack owns credentials in hosted mode: without this, a Stack user
+                  has no route to change their password at all — the profile page
+                  hides that block when can_change_password is false.
+                */}
+                {provider === "stack" && (
+                  <DropdownMenuItem
+                    onClick={() => router.push("/handler/account-settings")}
+                    className="cursor-pointer"
+                  >
+                    <KeyRound className="mr-2 h-4 w-4" />
+                    Sign-in &amp; security
+                  </DropdownMenuItem>
+                )}
+                {/*
+                  Global admin only. The backend enforces this independently via
+                  get_superuser, so hiding it here is presentation, not security.
+                */}
+                {isSuperuser && (
+                  <DropdownMenuItem
+                    onClick={() => router.push("/settings")}
+                    className="cursor-pointer"
+                  >
                     <Settings className="mr-2 h-4 w-4" />
                     Platform Settings
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => logout()} className="cursor-pointer">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Sign out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
+                )}
+                <DropdownMenuItem onClick={() => logout()} className="cursor-pointer">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
               </DropdownMenu>
-              {hireExpertButton}
-            </div>
-          )}
 
-          {provider === "stack" && (
-            <div
-              className={cn(
-                "flex items-center justify-between gap-1 rounded-full border border-border/60 bg-muted/30 p-1",
-                isCollapsed && "flex-col"
+              {/*
+                The name fills the space the "Hire an Expert" button used to
+                occupy. Hidden when collapsed, where only the avatar fits, and
+                truncated because the container hugs its contents — a long name
+                would otherwise push the pill past the sidebar's width.
+              */}
+              {!isCollapsed && fullName && (
+                <span className="min-w-0 truncate pr-2 text-xs font-medium">
+                  {fullName}
+                </span>
               )}
-            >
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  {userChipTrigger}
-                </DropdownMenuTrigger>
-                <DropdownMenuContent side="top" align="start" className="w-56">
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      {user?.displayName && (
-                        <p className="text-sm font-medium">{user.displayName}</p>
-                      )}
-                      {(user as { primaryEmail?: string })?.primaryEmail && (
-                        <p className="text-xs text-muted-foreground">{(user as { primaryEmail?: string }).primaryEmail}</p>
-                      )}
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => router.push("/handler/account-settings")} className="cursor-pointer">
-                    <Settings className="mr-2 h-4 w-4" />
-                    Account settings
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => router.push("/settings")} className="cursor-pointer">
-                    <Settings className="mr-2 h-4 w-4" />
-                    Platform Settings
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => logout()} className="cursor-pointer">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Sign out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              {hireExpertButton}
             </div>
-          )}
+          </div>
 
+          {/*
+            The theme toggle sits below the footer pill, not inside the popover.
+            An earlier reading of the AC put it in the menu; the design keeps it
+            here, centred under the "Hire an Expert" row.
+          */}
           <div className="mt-1 flex justify-center">
             <Tooltip>
               <TooltipTrigger asChild>

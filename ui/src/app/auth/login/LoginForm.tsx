@@ -1,17 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { loginApiV1AuthLoginPost } from "@/client/sdk.gen";
-import { AuthEnterpriseCTA } from "@/components/auth/AuthEnterpriseCTA";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function LoginForm({ signupEnabled }: { signupEnabled: boolean }) {
+export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,7 +45,7 @@ export function LoginForm({ signupEnabled }: { signupEnabled: boolean }) {
   };
 
   return (
-    <AuthShell enterpriseSlot={<AuthEnterpriseCTA />}>
+    <AuthShell>
       <div className="space-y-1.5 text-center">
         <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
         <p className="text-sm text-muted-foreground">
@@ -83,14 +81,12 @@ export function LoginForm({ signupEnabled }: { signupEnabled: boolean }) {
         </Button>
       </form>
 
-      {signupEnabled && (
-        <p className="text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
-          <Link href="/auth/signup" className="text-primary underline-offset-4 hover:underline">
-            Sign up
-          </Link>
-        </p>
-      )}
+      {/*
+        No self-service sign-up. Accounts are created by a global admin through
+        Account Settings -> User Management, and the first admin comes from the
+        BRAND_ID bootstrap migration or scripts/run_create_superadmin.sh.
+        See docs/deployment/global-admin.mdx.
+      */}
     </AuthShell>
   );
 }

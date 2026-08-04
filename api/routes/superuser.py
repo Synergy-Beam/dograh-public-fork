@@ -3,16 +3,22 @@ from datetime import datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel
+from loguru import logger
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from api.constants import AUTH_PROVIDER
 from api.db import db_client
 from api.db.models import UserModel
+from api.schemas.user_profile import MAX_NAME_LENGTH
 from api.services.auth.depends import get_superuser
+from api.services.auth.provisioning import provision_local_user
 from api.services.auth.stack_auth import (
     StackAuthSessionError,
     StackAuthUserSearchError,
     stackauth,
 )
+from api.utils.auth import hash_password
+from api.utils.password_policy import PasswordPolicyError, validate_password
 
 router = APIRouter(prefix="/superuser", tags=["superuser"])
 
@@ -60,6 +66,131 @@ class SuperuserWorkflowRunsListResponse(BaseModel):
     page: int
     limit: int
     total_pages: int
+
+
+class SuperuserUserResponse(BaseModel):
+    id: int
+    email: Optional[str]
+    first_name: Optional[str]
+    last_name: Optional[str]
+    is_superuser: bool
+    organization_id: Optional[int]
+    # The organization's provider_id, which for local accounts is
+    # "org_{mail domain}" — enough for the UI to show which workspace someone is
+    # in without a second request. Organizations have no display name column.
+    organization_provider_id: Optional[str]
+    created_at: datetime
+
+
+class SuperuserUsersListResponse(BaseModel):
+    users: List[SuperuserUserResponse]
+    total_count: int
+    page: int
+    limit: int
+    total_pages: int
+
+
+class CreateUserRequest(BaseModel):
+    email: EmailStr
+    first_name: str = Field(max_length=MAX_NAME_LENGTH)
+    last_name: str = Field(max_length=MAX_NAME_LENGTH)
+    password: str
+
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def not_blank(cls, v: str) -> str:
+        collapsed = " ".join(v.split())
+        if not collapsed:
+            raise ValueError("must not be empty")
+        return collapsed
+
+
+@router.get("/users")
+async def list_users(
+    page: int = Query(1, ge=1, description="Page number (starts from 1)"),
+    limit: int = Query(50, ge=1, le=100, description="Number of items per page"),
+    q: Optional[str] = Query(
+        None, description="Case-insensitive match on email, first or last name"
+    ),
+    user: UserModel = Depends(get_superuser),
+) -> SuperuserUsersListResponse:
+    """Every user in the install. Requires global admin."""
+    offset = (page - 1) * limit
+
+    users, total_count = await db_client.list_users_for_superadmin(
+        limit=limit, offset=offset, query=q
+    )
+
+    total_pages = (total_count + limit - 1) // limit  # Ceiling division
+
+    return SuperuserUsersListResponse(
+        users=[SuperuserUserResponse(**row) for row in users],
+        total_count=total_count,
+        page=page,
+        limit=limit,
+        total_pages=total_pages,
+    )
+
+
+@router.post("/users", status_code=status.HTTP_201_CREATED)
+async def create_user(
+    request: CreateUserRequest,
+    user: UserModel = Depends(get_superuser),
+) -> SuperuserUserResponse:
+    """Create an account and hand the credentials over out of band.
+
+    There is no invite email — the backend cannot send mail — so the admin sets
+    the password here and communicates it to the person directly.
+
+    No organization is chosen: the workspace follows from the email's domain
+    (organization_provider_id_for_email), so creating someone@yourcompany.com
+    puts them alongside everyone else at that domain.
+    """
+    if AUTH_PROVIDER != "local":
+        # A row with a password_hash could never be signed into, because
+        # _handle_oss_auth is unreachable under a hosted provider.
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Accounts are managed by the authentication provider in this "
+                "deployment and cannot be created here."
+            ),
+        )
+
+    if await db_client.get_user_by_email(request.email):
+        raise HTTPException(status_code=409, detail="Email already registered")
+
+    try:
+        validate_password(request.password)
+    except PasswordPolicyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    provisioned = await provision_local_user(
+        email=request.email,
+        password_hash=hash_password(request.password),
+        first_name=request.first_name,
+        last_name=request.last_name,
+    )
+
+    logger.info(
+        "Global admin {} created account {} in organization {}",
+        user.id,
+        request.email,
+        provisioned.organization.id,
+    )
+
+    return SuperuserUserResponse(
+        id=provisioned.user.id,
+        email=provisioned.user.email,
+        first_name=request.first_name,
+        last_name=request.last_name,
+        # provision_local_user only grants admin when the install has none, which
+        # cannot be the case here — the caller is one.
+        is_superuser=False,
+        organization_id=provisioned.organization.id,
+        organization_provider_id=provisioned.organization.provider_id,
+        created_at=provisioned.user.created_at,
+    )
 
 
 @router.post("/impersonate")

@@ -67,9 +67,13 @@ class UserModel(Base):
         secondary=organization_users_association,
         back_populates="users",
     )
-    is_superuser = Column(Boolean, default=False)
+    is_superuser = Column(
+        Boolean, nullable=False, server_default=text("false"), default=False
+    )
     email = Column(String, nullable=True)
     password_hash = Column(String, nullable=True)
+    first_name = Column(String, nullable=True)
+    last_name = Column(String, nullable=True)
 
     __table_args__ = (
         Index(

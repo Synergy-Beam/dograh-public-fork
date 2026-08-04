@@ -43,6 +43,7 @@ from api.schemas.telephony_phone_number import (
     ProviderSyncStatus,
 )
 from api.services.auth.depends import (
+    get_superuser_with_selected_organization,
     get_user,
     get_user_with_selected_organization,
 )
@@ -507,6 +508,12 @@ async def migrate_model_configuration_v2(
 
 @router.get("/preferences", response_model=OrganizationPreferences)
 async def get_preferences(
+    # Deliberately NOT gated on the global admin role, unlike the PUT below.
+    # OrgConfigContext fetches this on every authenticated page load for every
+    # user — these preferences carry app-wide feature flags such as
+    # external_pbx_integrations_enabled. Restricting the read would 403 every
+    # non-admin out of the entire app while protecting nothing: the values decide
+    # what the UI offers, not what anyone is allowed to change.
     user: UserModel = Depends(get_user_with_selected_organization),
 ):
     organization_id = user.selected_organization_id
@@ -516,7 +523,7 @@ async def get_preferences(
 @router.put("/preferences", response_model=OrganizationPreferences)
 async def save_preferences(
     request: OrganizationPreferences,
-    user: UserModel = Depends(get_user_with_selected_organization),
+    user: UserModel = Depends(get_superuser_with_selected_organization),
 ):
     organization_id = user.selected_organization_id
     return await upsert_organization_preferences(
@@ -1172,7 +1179,9 @@ class LangfuseCredentialsResponse(BaseModel):
 
 
 @router.get("/langfuse-credentials", response_model=LangfuseCredentialsResponse)
-async def get_langfuse_credentials(user: UserModel = Depends(get_user)):
+async def get_langfuse_credentials(
+    user: UserModel = Depends(get_superuser_with_selected_organization),
+):
     """Get Langfuse credentials for the user's organization with masked sensitive fields."""
     if not user.selected_organization_id:
         raise HTTPException(status_code=400, detail="No organization selected")
@@ -1196,7 +1205,7 @@ async def get_langfuse_credentials(user: UserModel = Depends(get_user)):
 @router.post("/langfuse-credentials")
 async def save_langfuse_credentials(
     request: LangfuseCredentialsRequest,
-    user: UserModel = Depends(get_user),
+    user: UserModel = Depends(get_superuser_with_selected_organization),
 ):
     """Save Langfuse credentials for the user's organization."""
     if not user.selected_organization_id:
@@ -1237,7 +1246,9 @@ async def save_langfuse_credentials(
 
 
 @router.delete("/langfuse-credentials")
-async def delete_langfuse_credentials(user: UserModel = Depends(get_user)):
+async def delete_langfuse_credentials(
+    user: UserModel = Depends(get_superuser_with_selected_organization),
+):
     """Delete Langfuse credentials for the user's organization."""
     if not user.selected_organization_id:
         raise HTTPException(status_code=400, detail="No organization selected")

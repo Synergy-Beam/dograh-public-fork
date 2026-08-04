@@ -8,7 +8,7 @@ from api.services.configuration.ai_model_configuration import (
     get_resolved_ai_model_configuration,
 )
 from api.constants import (
-    ORGANIZATION_ID,
+    BRAND_ID,
 )
 
 
@@ -42,7 +42,7 @@ async def get_organization_context(user: UserModel) -> OrganizationContextRespon
     return OrganizationContextResponse(
         organization_id=organization_id,
         organization_provider_id=organization.provider_id if organization else None,
-        organization_name=ORGANIZATION_ID,
+        organization_name=BRAND_ID,
         model_services=OrganizationModelServicesContext(
             config_source=resolved.source,
             has_model_configuration_v2=resolved.source == "organization_v2",

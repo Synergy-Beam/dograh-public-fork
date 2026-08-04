@@ -1,21 +1,22 @@
 from fastapi import APIRouter, Depends, HTTPException
-from loguru import logger
 
 from api.constants import ENABLE_SIGNUP
 from api.db import db_client
 from api.db.models import UserModel
-from api.enums import OrganizationConfigurationKey, PostHogEvent
-from api.schemas.auth import AuthResponse, LoginRequest, SignupRequest, UserResponse
-from api.services.auth.depends import (
-    create_user_configuration_with_mps_key,
-    get_user,
-    require_local_auth,
+from api.enums import PostHogEvent
+from api.schemas.auth import (
+    AuthResponse,
+    LoginRequest,
+    PasswordPolicyResponse,
+    PasswordPolicyRule,
+    SignupRequest,
+    UserResponse,
 )
-from api.services.configuration.ai_model_configuration import (
-    convert_legacy_ai_model_configuration_to_v2,
-)
+from api.services.auth.depends import get_user, require_local_auth
+from api.services.auth.provisioning import provision_local_user, split_display_name
 from api.services.posthog_client import capture_event
 from api.utils.auth import create_jwt_token, hash_password, verify_password
+from api.utils.password_policy import describe_rules
 
 router = APIRouter(
     prefix="/auth",
@@ -37,41 +38,18 @@ async def signup(request: SignupRequest):
     if existing_user:
         raise HTTPException(status_code=409, detail="Email already registered")
 
-    # Hash password and create user
-    hashed = hash_password(request.password)
-    user = await db_client.create_user_with_email(
+    # Create the user, its organization, the membership and the default model
+    # configuration. Shared with scripts/create_superadmin.py so the two cannot
+    # drift; also grants global admin when the install has no superuser yet.
+    first_name, last_name = split_display_name(request.name)
+    provisioned = await provision_local_user(
         email=request.email,
-        password_hash=hashed,
-        name=request.name,
+        password_hash=hash_password(request.password),
+        first_name=first_name,
+        last_name=last_name,
     )
-
-    # Create organization for the user
-    org_provider_id = f"org_{user.provider_id}"
-    organization, _ = await db_client.get_or_create_organization_by_provider_id(
-        org_provider_id=org_provider_id, user_id=user.id
-    )
-
-    # Link user to organization
-    await db_client.add_user_to_organization(user.id, organization.id)
-    await db_client.update_user_selected_organization(user.id, organization.id)
-
-    # Create default service configuration
-    try:
-        mps_config = await create_user_configuration_with_mps_key(
-            user.id, organization.id, user.provider_id
-        )
-        if mps_config:
-            await db_client.update_user_configuration(user.id, mps_config)
-            model_config_v2 = convert_legacy_ai_model_configuration_to_v2(mps_config)
-            await db_client.upsert_configuration(
-                organization.id,
-                OrganizationConfigurationKey.MODEL_CONFIGURATION_V2.value,
-                model_config_v2.model_dump(mode="json", exclude_none=True),
-            )
-    except Exception:
-        logger.warning(
-            "Failed to create default configuration for OSS user", exc_info=True
-        )
+    user = provisioned.user
+    organization = provisioned.organization
 
     # Create JWT token
     token = create_jwt_token(user.id, request.email)
@@ -132,6 +110,19 @@ async def login(request: LoginRequest):
             organization_id=user.selected_organization_id,
             provider_id=user.provider_id,
         ),
+    )
+
+
+@router.get("/password-policy", response_model=PasswordPolicyResponse)
+async def get_password_policy() -> PasswordPolicyResponse:
+    """The password requirements, as data.
+
+    Unauthenticated on purpose: both the signup page and the profile form render
+    this checklist, and signup has no token yet. It leaks nothing an attacker
+    could not learn by submitting one bad password.
+    """
+    return PasswordPolicyResponse(
+        rules=[PasswordPolicyRule(**rule) for rule in describe_rules()]
     )
 
 

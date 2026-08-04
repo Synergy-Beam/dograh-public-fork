@@ -1,14 +1,9 @@
-import { getSignupEnabled } from "@/lib/auth/config";
-
 import { LoginForm } from "./LoginForm";
 
-// Resolve the backend health check before rendering so the "Sign up" link is
-// correct on first paint — no client-side fetch, no flicker on locked-down
-// installs. force-dynamic keeps the page off the build-time prerender, which
-// would bake in the flag's build-environment value.
+// force-dynamic because the form's behaviour depends on runtime backend config
+// (the active auth provider), which must not be baked in at build time.
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
-  const signupEnabled = await getSignupEnabled();
-  return <LoginForm signupEnabled={signupEnabled} />;
+export default function LoginPage() {
+  return <LoginForm />;
 }

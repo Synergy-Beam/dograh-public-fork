@@ -4,23 +4,19 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/dograh-api.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dograh-api.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dograh-sdk.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dograh-sdk.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/pipecat-ai.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/api/.env.example" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/constants.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/constants.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/services/organization_context.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/services/organization_context.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/SidebarOrganizationPicker.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/SidebarOrganizationPicker.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ui/src/components/ui/user-logo.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/ui/user-logo.tsx" afterDir="false" />
+    <list default="true" id="7df52f5e-597d-44a5-bd02-3d544473f8ef" name="Changes" comment="chore: wip">
+      <change beforePath="$PROJECT_DIR$/ui/src/components/layout/AccountSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/ui/src/components/layout/AccountSidebar.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ChangesViewManager">
+    <option name="groupingKeys">
+      <option value="directory" />
+      <option value="repository" />
+    </option>
   </component>
   <component name="CopilotPersistence">
     <persistenceIdMap>
@@ -28,10 +24,16 @@
     </persistenceIdMap>
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="2881" />
+    <option name="cachedIndexableFilesCount" value="29967" />
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="ROOT_SYNC" value="DONT_SYNC" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
   &quot;lastFilter&quot;: {
@@ -49,6 +51,65 @@
     <commands />
     <urls />
   </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="4.3140768912894126E-41" />
+      <entry key="MS500" value="8.452352024137623E-9" />
+      <entry key="S2" value="0.00958839107943555" />
+      <entry key="S5" value="0.15741170540598284" />
+      <entry key="S10" value="0.4646297136093895" />
+      <entry key="S30" value="2.0007737517695396" />
+      <entry key="S60" value="3.7558596597585727" />
+      <entry key="M2" value="5.399825416653022" />
+      <entry key="M5" value="6.883108584039163" />
+      <entry key="M10" value="8.21542466097868" />
+      <entry key="M15" value="9.89541065272203" />
+      <entry key="M30" value="15.611672197570996" />
+      <entry key="H1" value="24.211986938906737" />
+      <entry key="H2" value="32.67377920730099" />
+      <entry key="H4" value="38.8610615602017" />
+      <entry key="D1" value="45.4797948860295" />
+      <entry key="W1" value="46.778383810486915" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="1.0000000634448722" />
+      <entry key="MS500" value="1.0414527274209666" />
+      <entry key="S2" value="1.7325870410076671" />
+      <entry key="S5" value="2.5548969143782694" />
+      <entry key="S10" value="3.231712633395053" />
+      <entry key="S30" value="5.0002258268316" />
+      <entry key="S60" value="6.38897712963523" />
+      <entry key="M2" value="7.483407331893358" />
+      <entry key="M5" value="8.342567034266573" />
+      <entry key="M10" value="8.826974832152697" />
+      <entry key="M15" value="9.232529648229866" />
+      <entry key="M30" value="10.200909332971586" />
+      <entry key="H1" value="11.214789928903091" />
+      <entry key="H2" value="11.978280382185886" />
+      <entry key="H4" value="12.451462861123911" />
+      <entry key="D1" value="12.90280646541286" />
+      <entry key="W1" value="12.985966260404208" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="6.398410495050943E-4" />
+      <entry key="MS500" value="0.2440412118866977" />
+      <entry key="S2" value="1.2018144490780645" />
+      <entry key="S5" value="2.31944667804796" />
+      <entry key="S10" value="3.419617028215972" />
+      <entry key="S30" value="6.839228561003878" />
+      <entry key="S60" value="10.035224673962862" />
+      <entry key="M2" value="12.816646030312093" />
+      <entry key="M5" value="15.195243631459467" />
+      <entry key="M10" value="17.026142593740087" />
+      <entry key="M15" value="19.11655431869925" />
+      <entry key="M30" value="25.806253819741762" />
+      <entry key="H1" value="35.42328473284553" />
+      <entry key="H2" value="44.65018959368996" />
+      <entry key="H4" value="51.31155076404257" />
+      <entry key="D1" value="58.38243288575755" />
+      <entry key="W1" value="59.7643258406801" />
+    </decayedShown>
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 6,
   &quot;fromUser&quot;: false
@@ -61,25 +122,25 @@
     <option name="openDirectoriesWithSingleClick" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "copilot.chat.legacySessionMetadata.migrated": "true",
-    "git-widget-placeholder": "feat/10338-organization-switcher",
-    "junie.onboarding.icon.badge.shown": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.standard": "",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "settings.javascript.linters.eslint",
-    "to.speed.mode.migration.done": "true",
-    "ts.external.directory.path": "D:\\icc\\dograh\\ui\\node_modules\\typescript\\lib"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feat/10340-acount__config&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.standard&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;settings.javascript.linters.eslint&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Users/svatoslavpalij/PycharmProjects/dograh/ui/node_modules/typescript/lib&quot;
   }
-}]]></component>
+}</component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -97,9 +158,87 @@
       <workItem from="1757502946044" duration="107000" />
       <workItem from="1785478104259" duration="8000" />
     </task>
+    <task id="LOCAL-00001" summary="chore: create super admin">
+      <option name="closed" value="true" />
+      <created>1785492591902</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1785492591902</updated>
+    </task>
+    <task id="LOCAL-00002" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785502760587</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1785502760587</updated>
+    </task>
+    <task id="LOCAL-00003" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785502777368</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1785502777368</updated>
+    </task>
+    <task id="LOCAL-00004" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785745982480</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1785745982480</updated>
+    </task>
+    <task id="LOCAL-00005" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785746663785</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1785746663785</updated>
+    </task>
+    <task id="LOCAL-00006" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785747577511</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1785747577511</updated>
+    </task>
+    <task id="LOCAL-00007" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785747905605</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1785747905605</updated>
+    </task>
+    <task id="LOCAL-00008" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785748167174</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1785748167174</updated>
+    </task>
+    <task id="LOCAL-00009" summary="chore: wip">
+      <option name="closed" value="true" />
+      <created>1785749769710</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1785749769711</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="chore: create super admin" />
+    <MESSAGE value="chore: wip" />
+    <option name="LAST_COMMIT_MESSAGE" value="chore: wip" />
   </component>
 </project>

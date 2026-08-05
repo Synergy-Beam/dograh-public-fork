@@ -4306,6 +4306,10 @@ export type OrganizationContextResponse = {
      * Organization Provider Id
      */
     organization_provider_id?: string | null;
+    /**
+     * Organization Name
+     */
+    organization_name: string;
     model_services: OrganizationModelServicesContext;
 };
 

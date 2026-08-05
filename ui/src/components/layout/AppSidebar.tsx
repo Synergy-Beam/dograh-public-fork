@@ -53,7 +53,11 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useAppConfig } from "@/context/AppConfigContext";
 import { useOrgConfig } from "@/context/OrgConfigContext";
 import { useTelephonyConfigWarnings } from "@/context/TelephonyConfigWarningsContext";
@@ -61,6 +65,8 @@ import { useLatestReleaseVersion } from "@/hooks/useLatestReleaseVersion";
 import type { LocalUser } from "@/lib/auth";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+
+import { SidebarOrganizationPicker } from "./SidebarOrganizationPicker";
 
 type SidebarNavItem = {
   title: string;
@@ -149,7 +155,7 @@ const NAV_SECTIONS: SidebarNavSection[] = [
         title: "Reports",
         url: "/reports",
         icon: FileText,
-      }
+      },
     ],
   },
 ];
@@ -171,13 +177,18 @@ export function AppSidebar() {
   const isCollapsed = !isMobile && state === "collapsed";
 
   // Version info from app config context
-  const versionInfo = config ? { ui: config.uiVersion, api: config.apiVersion } : null;
+  const versionInfo = config
+    ? { ui: config.uiVersion, api: config.apiVersion }
+    : null;
 
   // Check for updates only on self-hosted (OSS) deployments — cloud is managed for the user.
-  const { latest: latestRelease, isBehind, isLatest } = useLatestReleaseVersion(
-    versionInfo?.ui,
-    { enabled: config?.deploymentMode === "oss" },
-  );
+  const {
+    latest: latestRelease,
+    isBehind,
+    isLatest,
+  } = useLatestReleaseVersion(versionInfo?.ui, {
+    enabled: config?.deploymentMode === "oss",
+  });
 
   const isActive = (path: string) => pathname.startsWith(path);
 
@@ -196,7 +207,9 @@ export function AppSidebar() {
         <div className="notranslate" translate="no">
           <p>{item.title}</p>
           {showWarningDot && (
-            <p className="text-amber-600 dark:text-amber-400">{TELEPHONY_WARNING_COPY}</p>
+            <p className="text-amber-600 dark:text-amber-400">
+              {TELEPHONY_WARNING_COPY}
+            </p>
           )}
         </div>
       ),
@@ -206,7 +219,9 @@ export function AppSidebar() {
         aria-label="Action required on a telephony configuration"
         className={cn(
           "text-amber-500",
-          isCollapsed ? "absolute -right-0.5 -top-0.5 h-3 w-3" : "ml-auto h-3.5 w-3.5"
+          isCollapsed
+            ? "absolute -right-0.5 -top-0.5 h-3 w-3"
+            : "ml-auto h-3.5 w-3.5",
         )}
       />
     );
@@ -218,7 +233,7 @@ export function AppSidebar() {
         className={cn(
           "rounded-xl transition-colors hover:bg-accent hover:text-accent-foreground",
           isItemActive &&
-            "bg-cta/15 font-semibold text-foreground hover:bg-cta/20 hover:text-foreground"
+            "bg-cta/15 font-semibold text-foreground hover:bg-cta/20 hover:text-foreground",
         )}
       >
         <Link
@@ -236,29 +251,30 @@ export function AppSidebar() {
           <Icon
             className={cn(
               "h-4 w-4 shrink-0",
-              isItemActive && "text-cta drop-shadow-[0_0_6px_rgba(240,170,70,0.8)]"
+              isItemActive &&
+                "text-cta drop-shadow-[0_0_6px_rgba(240,170,70,0.8)]",
             )}
           />
           <span
-            className={cn("notranslate min-w-0 flex-1 truncate", isCollapsed && "sr-only")}
+            className={cn(
+              "notranslate min-w-0 flex-1 truncate",
+              isCollapsed && "sr-only",
+            )}
             translate="no"
           >
             {item.title}
           </span>
-          {showWarningDot && (
-            isCollapsed ? (
+          {showWarningDot &&
+            (isCollapsed ? (
               warningIndicator
             ) : (
               <Tooltip>
-                <TooltipTrigger asChild>
-                  {warningIndicator}
-                </TooltipTrigger>
+                <TooltipTrigger asChild>{warningIndicator}</TooltipTrigger>
                 <TooltipContent side="right">
                   <p>{TELEPHONY_WARNING_COPY}</p>
                 </TooltipContent>
               </Tooltip>
-            )
-          )}
+            ))}
         </Link>
       </SidebarMenuButton>
     );
@@ -315,10 +331,16 @@ export function AppSidebar() {
   // with the rest of the upstream lead capture.
 
   return (
-    <Sidebar collapsible="icon" variant="floating" className="app-sidebar-dock py-4">
+    <Sidebar
+      collapsible="icon"
+      variant="floating"
+      className="app-sidebar-dock py-4"
+    >
       <SidebarHeader className="px-2 py-3 notranslate" translate="no">
         <div className="flex items-center justify-between">
-          <div className={cn("flex items-center gap-2", isCollapsed && "hidden")}>
+          <div
+            className={cn("flex items-center gap-2", isCollapsed && "hidden")}
+          >
             <Link
               href="/"
               className="notranslate flex items-center gap-2 px-1"
@@ -366,7 +388,9 @@ export function AppSidebar() {
             )}
           </div>
 
-          <SidebarTrigger className={cn("hover:bg-accent", isCollapsed && "mx-auto")}>
+          <SidebarTrigger
+            className={cn("hover:bg-accent", isCollapsed && "mx-auto")}
+          >
             {isCollapsed ? (
               <ChevronRight className="h-4 w-4" />
             ) : (
@@ -376,13 +400,20 @@ export function AppSidebar() {
         </div>
 
         {provider === "stack" && (
-          <div className={cn("mt-3 notranslate", isCollapsed && "hidden")} translate="no">
+          <div
+            className={cn("mt-3 notranslate", isCollapsed && "hidden")}
+            translate="no"
+          >
             <SidebarTeamSwitcher />
           </div>
         )}
       </SidebarHeader>
 
-      <SidebarContent className={cn("notranslate", isCollapsed && "px-0")} translate="no">
+      <SidebarContent
+        className={cn("notranslate", isCollapsed && "px-0")}
+        translate="no"
+      >
+        <SidebarOrganizationPicker collapse={isCollapsed} />
         {NAV_SECTIONS.map((section, index) => (
           <SidebarGroup
             key={section.label ?? "overview"}
@@ -392,7 +423,7 @@ export function AppSidebar() {
               <SidebarGroupLabel
                 className={cn(
                   "notranslate text-xs font-semibold uppercase tracking-wider text-muted-foreground",
-                  isCollapsed && "hidden"
+                  isCollapsed && "hidden",
                 )}
                 translate="no"
               >
@@ -429,53 +460,58 @@ export function AppSidebar() {
           <div className="flex justify-center">
             <div className="flex w-fit max-w-full items-center gap-2 rounded-full border border-border/60 bg-muted/30 p-1">
               <DropdownMenu>
-              <DropdownMenuTrigger asChild>{userChipTrigger}</DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="start" className="w-56">
-                {/* Per the design: the address only, no name line above it. */}
-                <DropdownMenuLabel className="font-normal">
-                  <p className="text-xs text-muted-foreground">{username}</p>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => router.push("/account/profile")}
-                  className="cursor-pointer"
-                >
-                  <User className="mr-2 h-4 w-4" />
-                  Account Settings
-                </DropdownMenuItem>
-                {/*
+                <DropdownMenuTrigger asChild>
+                  {userChipTrigger}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="top" align="start" className="w-56">
+                  {/* Per the design: the address only, no name line above it. */}
+                  <DropdownMenuLabel className="font-normal">
+                    <p className="text-xs text-muted-foreground">{username}</p>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => router.push("/account/profile")}
+                    className="cursor-pointer"
+                  >
+                    <User className="mr-2 h-4 w-4" />
+                    Account Settings
+                  </DropdownMenuItem>
+                  {/*
                   Not in the design, which only depicts local mode. Kept because
                   Stack owns credentials in hosted mode: without this, a Stack user
                   has no route to change their password at all — the profile page
                   hides that block when can_change_password is false.
                 */}
-                {provider === "stack" && (
-                  <DropdownMenuItem
-                    onClick={() => router.push("/handler/account-settings")}
-                    className="cursor-pointer"
-                  >
-                    <KeyRound className="mr-2 h-4 w-4" />
-                    Sign-in &amp; security
-                  </DropdownMenuItem>
-                )}
-                {/*
+                  {provider === "stack" && (
+                    <DropdownMenuItem
+                      onClick={() => router.push("/handler/account-settings")}
+                      className="cursor-pointer"
+                    >
+                      <KeyRound className="mr-2 h-4 w-4" />
+                      Sign-in &amp; security
+                    </DropdownMenuItem>
+                  )}
+                  {/*
                   Global admin only. The backend enforces this independently via
                   get_superuser, so hiding it here is presentation, not security.
                 */}
-                {isSuperuser && (
+                  {isSuperuser && (
+                    <DropdownMenuItem
+                      onClick={() => router.push("/settings")}
+                      className="cursor-pointer"
+                    >
+                      <Settings className="mr-2 h-4 w-4" />
+                      Platform Settings
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem
-                    onClick={() => router.push("/settings")}
+                    onClick={() => logout()}
                     className="cursor-pointer"
                   >
-                    <Settings className="mr-2 h-4 w-4" />
-                    Platform Settings
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sign out
                   </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={() => logout()} className="cursor-pointer">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
+                </DropdownMenuContent>
               </DropdownMenu>
 
               {/*

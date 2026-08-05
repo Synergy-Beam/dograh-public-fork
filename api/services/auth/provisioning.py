@@ -125,6 +125,7 @@ async def provision_local_user(
     password_hash: str,
     first_name: str | None = None,
     last_name: str | None = None,
+    status: str = "active",
 ) -> ProvisionedUser:
     """Create a local user with everything required to sign in and use the app.
 
@@ -138,6 +139,7 @@ async def provision_local_user(
         password_hash=password_hash,
         first_name=first_name,
         last_name=last_name,
+        status=status,
     )
 
     org_provider_id = organization_provider_id_for_email(email)

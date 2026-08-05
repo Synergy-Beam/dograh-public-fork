@@ -80,6 +80,7 @@ class SuperuserUserResponse(BaseModel):
     # in without a second request. Organizations have no display name column.
     organization_provider_id: Optional[str]
     created_at: datetime
+    status: str = Field(default="active", description="User status (e.g., 'active', 'inactive')")
 
 
 class SuperuserUsersListResponse(BaseModel):
@@ -95,10 +96,35 @@ class CreateUserRequest(BaseModel):
     first_name: str = Field(max_length=MAX_NAME_LENGTH)
     last_name: str = Field(max_length=MAX_NAME_LENGTH)
     password: str
+    status: str = Field(default="active", description="User status (e.g., 'active', 'inactive')")
 
     @field_validator("first_name", "last_name")
     @classmethod
     def not_blank(cls, v: str) -> str:
+        collapsed = " ".join(v.split())
+        if not collapsed:
+            raise ValueError("must not be empty")
+        return collapsed
+
+class UpdateUserResponse(BaseModel):
+    id: int
+    email: Optional[str]
+    first_name: Optional[str]
+    last_name: Optional[str]
+    status: str = Field(default="active", description="User status (e.g., 'active', 'inactive')")
+
+class UpdateUserRequest(BaseModel):
+    first_name: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
+    last_name: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
+    status: Optional[str] = Field(default=None, description="User status (e.g., 'active', 'inactive')")
+    password: Optional[str] = Field(default=None, description="New password for the user")
+    email: Optional[EmailStr] = Field(default=None, description="New email for the user")
+
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def not_blank(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
         collapsed = " ".join(v.split())
         if not collapsed:
             raise ValueError("must not be empty")
@@ -129,6 +155,41 @@ async def list_users(
         page=page,
         limit=limit,
         total_pages=total_pages,
+    )
+
+@router.patch("/users/{user_id}")
+async def update_user(
+    user_id: int,
+    request: UpdateUserRequest,
+    user: UserModel = Depends(get_superuser),
+) -> UpdateUserResponse:
+    """Update a user's profile and/or status. Requires global admin."""
+    db_user = await db_client.get_user_by_id(user_id)
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    existing_email = db_user.email
+    if request.email and request.email != existing_email:
+        if await db_client.get_user_by_email(request.email):
+            raise HTTPException(status_code=409, detail="User with this email already exists")
+
+    update_data = request.model_dump(exclude_unset=True)
+
+    if "password" in update_data:
+        try:
+            validate_password(update_data["password"])
+            update_data["password_hash"] = hash_password(update_data.pop("password"))
+        except PasswordPolicyError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    updated_user = await db_client.update_user(user_id, update_data)
+
+    return UpdateUserResponse(
+        id=updated_user.id,
+        email=updated_user.email,
+        first_name=updated_user.first_name,
+        last_name=updated_user.last_name,
+        status=updated_user.status,
     )
 
 
@@ -170,6 +231,7 @@ async def create_user(
         password_hash=hash_password(request.password),
         first_name=request.first_name,
         last_name=request.last_name,
+        status=request.status,
     )
 
     logger.info(

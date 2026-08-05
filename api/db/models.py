@@ -74,6 +74,12 @@ class UserModel(Base):
     password_hash = Column(String, nullable=True)
     first_name = Column(String, nullable=True)
     last_name = Column(String, nullable=True)
+    status = Column(
+        Enum("active", "inactive", name="userstatus", create_type=False),
+        nullable=False,
+        default="active",
+        server_default=text("'active'::userstatus"),
+    )
 
     __table_args__ = (
         Index(

@@ -1642,6 +1642,12 @@ export type CreateUserRequest = {
      * Password
      */
     password: string;
+    /**
+     * Status
+     *
+     * User status (e.g., 'active', 'inactive')
+     */
+    status?: string;
 };
 
 /**
@@ -5653,6 +5659,12 @@ export type SuperuserUserResponse = {
      * Created At
      */
     created_at: string;
+    /**
+     * Status
+     *
+     * User status (e.g., 'active', 'inactive')
+     */
+    status?: string;
 };
 
 /**
@@ -6683,6 +6695,38 @@ export type UpdateToolRequest = {
      * Status
      */
     status?: string | null;
+};
+
+/**
+ * UpdateUserRequest
+ */
+export type UpdateUserRequest = {
+    /**
+     * First Name
+     */
+    first_name?: string | null;
+    /**
+     * Last Name
+     */
+    last_name?: string | null;
+    /**
+     * Status
+     *
+     * User status (e.g., 'active', 'inactive')
+     */
+    status?: string | null;
+    /**
+     * Password
+     *
+     * New password for the user
+     */
+    password?: string | null;
+    /**
+     * Email
+     *
+     * New email for the user
+     */
+    email?: string | null;
 };
 
 /**
@@ -8482,6 +8526,50 @@ export type CreateUserApiV1SuperuserUsersPostResponses = {
 };
 
 export type CreateUserApiV1SuperuserUsersPostResponse = CreateUserApiV1SuperuserUsersPostResponses[keyof CreateUserApiV1SuperuserUsersPostResponses];
+
+export type UpdateUserApiV1SuperuserUsersUserIdPatchData = {
+    body: UpdateUserRequest;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: number;
+    };
+    query?: never;
+    url: '/api/v1/superuser/users/{user_id}';
+};
+
+export type UpdateUserApiV1SuperuserUsersUserIdPatchErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateUserApiV1SuperuserUsersUserIdPatchError = UpdateUserApiV1SuperuserUsersUserIdPatchErrors[keyof UpdateUserApiV1SuperuserUsersUserIdPatchErrors];
+
+export type UpdateUserApiV1SuperuserUsersUserIdPatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: SuperuserUserResponse;
+};
+
+export type UpdateUserApiV1SuperuserUsersUserIdPatchResponse = UpdateUserApiV1SuperuserUsersUserIdPatchResponses[keyof UpdateUserApiV1SuperuserUsersUserIdPatchResponses];
 
 export type ImpersonateApiV1SuperuserImpersonatePostData = {
     body: ImpersonateRequest;

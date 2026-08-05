@@ -100,6 +100,11 @@ async def get_user(
             status_code=500, detail=f"Error while creating user from database {e}"
         )
 
+    if user_model.status != "active":
+        raise HTTPException(
+            status_code=403, detail="User account is not active. Please contact support."
+        )
+
     # ------------------------------------------------------------------
     # 4. Persist Organization (team) and mapping in local database
     # ------------------------------------------------------------------

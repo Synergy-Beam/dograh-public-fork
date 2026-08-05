@@ -90,6 +90,11 @@ async def login(request: LoginRequest):
     if not verify_password(request.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
+    if user.status != "active":
+        raise HTTPException(
+            status_code=403, detail="User account is not active. Please contact support."
+        )
+
     # Create JWT token
     token = create_jwt_token(user.id, user.email)
 

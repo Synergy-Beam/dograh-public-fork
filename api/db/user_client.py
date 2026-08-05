@@ -268,6 +268,7 @@ class UserClient(BaseDBClient):
         password_hash: str,
         first_name: str | None = None,
         last_name: str | None = None,
+        status: str = "active",
     ) -> UserModel:
         """Create a new user with email and password hash.
 
@@ -281,6 +282,7 @@ class UserClient(BaseDBClient):
                 password_hash=password_hash,
                 first_name=first_name,
                 last_name=last_name,
+                status=status,
             )
             session.add(user)
             await session.commit()
@@ -343,6 +345,7 @@ class UserClient(BaseDBClient):
                         "organization_id": user.selected_organization_id,
                         "organization_provider_id": organization_provider_id,
                         "created_at": user.created_at,
+                        "status": user.status,
                     }
                 )
             return rows, total_count
@@ -365,6 +368,25 @@ class UserClient(BaseDBClient):
                 raise ValueError(f"User with ID {user_id} not found")
 
             await session.commit()
+
+    async def update_user(self, user_id: int, data: dict) -> UserModel:
+        """Update arbitrary fields on a user row and return the updated model."""
+        from sqlalchemy import update
+
+        async with self.async_session() as session:
+            stmt = (
+                update(UserModel)
+                .where(UserModel.id == user_id)
+                .values(**data)
+                .returning(UserModel)
+            )
+            result = await session.execute(stmt)
+            updated = result.scalars().first()
+            if updated is None:
+                raise ValueError(f"User with ID {user_id} not found")
+            await session.commit()
+            await session.refresh(updated)
+            return updated
 
     async def update_user_password_hash(self, user_id: int, password_hash: str) -> None:
         """Replace the user's stored password hash."""

@@ -44,6 +44,9 @@ while [[ $# -gt 0 ]]; do
         --build)
             MODE="build"
             ;;
+        --no-pull)
+            MODE="no-pull"
+            ;;
         --preflight-only|--validate-only)
             VALIDATE_ONLY=1
             ;;
@@ -93,6 +96,10 @@ fi
 
 if [[ "$MODE" == "build" ]]; then
     CMD=("${COMPOSE_CMD[@]}" "${PROFILE_ARGS[@]}" up -d --build --force-recreate)
+elif [[ "$MODE" == "no-pull" ]]; then
+    # Images were already loaded locally (e.g. via `docker load` from a
+    # CI-streamed tarball) — recreate the stack without touching the registry.
+    CMD=("${COMPOSE_CMD[@]}" "${PROFILE_ARGS[@]}" up -d --force-recreate)
 else
     CMD=("${COMPOSE_CMD[@]}" "${PROFILE_ARGS[@]}" up -d --pull always --force-recreate)
 fi

@@ -1,0 +1,110 @@
+name: Deploy to VM
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Harbor tag to deploy (e.g. 1.2.3, test-<short-sha> or latest). Must exist for both dograh-api and dograh-ui."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Never run two deploys at once, and never cancel one midway — a killed
+# deploy can leave the VM stack half-recreated.
+concurrency:
+  group: deploy-vm
+  cancel-in-progress: false
+
+env:
+  IMAGE_API: harbor.it-saas.com/dograh/dograh-api
+  IMAGE_UI: harbor.it-saas.com/dograh/dograh-ui
+  VERSION: ${{ inputs.image_tag }}
+
+jobs:
+  deploy:
+    # Self-hosted Debian 12 runner: its egress IP is whitelisted for SSH on
+    # the target VM, and it has network access to Harbor (the VM has neither).
+    runs-on: [self-hosted, debian-12]
+    steps:
+      - name: Ensure ssh client is available
+        run: command -v ssh >/dev/null 2>&1 || (apt-get update && apt-get install -y --no-install-recommends openssh-client)
+
+      - name: Set up SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.VM_SSH_KEY }}
+
+      - name: Trust VM host key
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "${{ secrets.VM_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Log in to Harbor
+        uses: docker/login-action@v4
+        with:
+          registry: harbor.it-saas.com
+          username: ${{ secrets.HARBOR_USERNAME }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+
+      # The requested tag may have been built in an earlier run (or this is a
+      # rollback), so it isn't guaranteed to be in this runner's local Docker
+      # daemon. Pull from Harbor — this also fails fast, before touching the
+      # VM, if the tag doesn't exist.
+      - name: Pull images from Harbor
+        run: |
+          docker pull "${IMAGE_API}:${VERSION}"
+          docker pull "${IMAGE_UI}:${VERSION}"
+
+      # The VM has no route to Harbor (public IP only, no access to the
+      # internal network), so image bytes are streamed directly over SSH
+      # instead of letting the VM `docker compose pull`. After loading, the
+      # images are re-tagged on the VM to match what its docker-compose.yaml
+      # expects (${REGISTRY:-dograhai}/<service>:latest, read from the VM's
+      # own .env), then remote_up.sh recreates the stack from the local
+      # images without touching the registry.
+      - name: Stream images to VM and deploy
+        run: |
+          REMOTE_CMD=$(cat <<EOF
+          set -euo pipefail
+          gunzip | docker load
+          cd /opt/dograh
+          set -a; source ./.env; set +a
+          docker tag "${IMAGE_API}:${VERSION}" "\${REGISTRY:-dograhai}/dograh-api:latest"
+          docker tag "${IMAGE_UI}:${VERSION}" "\${REGISTRY:-dograhai}/dograh-ui:latest"
+          ./remote_up.sh --no-pull
+          EOF
+          )
+
+          docker save "${IMAGE_API}:${VERSION}" "${IMAGE_UI}:${VERSION}" \
+            | gzip \
+            | ssh -o StrictHostKeyChecking=accept-new "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}" "$REMOTE_CMD"
+
+  notify:
+    needs:
+      - deploy
+    if: always()
+    runs-on: [self-hosted, debian-12]
+    steps:
+      - name: Slack success
+        if: needs.deploy.result == 'success'
+        uses: slackapi/slack-github-action@v1.26.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          payload: |
+            {
+              "text": "✅ Dograh ${{ inputs.image_tag }} deployed to the VM by ${{ github.actor }}"
+            }
+
+      - name: Slack failure
+        if: needs.deploy.result != 'success'
+        uses: slackapi/slack-github-action@v1.26.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          payload: |
+            {
+              "text": "❌ Dograh deploy of ${{ inputs.image_tag }} failed (by ${{ github.actor }}) - <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Logs>"
+            }

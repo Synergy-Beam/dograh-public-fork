@@ -3,20 +3,62 @@ name: Release Please
 on:
   push:
     branches:
-      - main
+      - develop
 
 permissions:
   contents: write
   pull-requests: write
+  actions: write   # dispatch docker-image.yml after a release is created
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
 
 jobs:
   release-please:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, debian-12]
     steps:
-      - uses: googleapis/release-please-action@v4
+      - name: Run release-please
+        id: rp
+        uses: googleapis/release-please-action@v4
         with:
-          # Config files location
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-          # Use PAT to trigger deployment workflow
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+
+      # release-please always opens/updates a PR rather than committing
+      # directly (that's its own design, so the changelog stays reviewable
+      # before a release). We want zero manual clicks, so merge it right
+      # away. This MUST use RELEASE_PLEASE_TOKEN (a PAT): a merge made with
+      # the default GITHUB_TOKEN doesn't trigger other workflow runs
+      # (GitHub's recursion guard), so the "Trigger image build" step below
+      # would never see release_created flip to true on a later run.
+      - name: Auto-merge release PR
+        if: steps.rp.outputs.release_created != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+        run: |
+          PR_NUMBER=$(gh pr list --json number,headRefName \
+            --jq '.[] | select(.headRefName | startswith("release-please--branches--develop")) | .number' \
+            | head -n1)
+          if [[ -n "$PR_NUMBER" ]]; then
+            gh pr merge "$PR_NUMBER" --merge --delete-branch=false
+          fi
+
+      # The merge above pushes a new commit to develop (using the PAT, so
+      # it DOES trigger this workflow again). On that second run,
+      # release-please-action recognizes its own release commit, creates
+      # the vX.Y.Z tag + GitHub Release, and sets release_created=true —
+      # that's the run that reaches this step and kicks off the build.
+      - name: Trigger image build for the release
+        if: steps.rp.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          TAG: ${{ steps.rp.outputs.tag_name }}
+          BUILD_VERSION: ${{ steps.rp.outputs.version }}
+        run: |
+          curl -sSf -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/docker-image.yml/dispatches" \
+            -d "{\"ref\":\"${TAG}\",\"inputs\":{\"image_tag\":\"${BUILD_VERSION}\",\"push_latest\":\"true\"}}"

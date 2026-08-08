@@ -8,7 +8,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: write   # dispatch docker-image.yml after a release is created
 
 concurrency:
   group: release-please
@@ -25,6 +24,7 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          target-branch: develop
 
       # release-please always opens/updates a PR rather than committing
       # directly (that's its own design, so the changelog stays reviewable
@@ -61,5 +61,6 @@ jobs:
           curl -sSf -X POST \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
             "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/docker-image.yml/dispatches" \
             -d "{\"ref\":\"${TAG}\",\"inputs\":{\"image_tag\":\"${BUILD_VERSION}\",\"push_latest\":\"true\"}}"

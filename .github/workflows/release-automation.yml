@@ -37,6 +37,7 @@ jobs:
         if: steps.rp.outputs.release_created != 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           PR_NUMBER=$(gh pr list --json number,headRefName \
             --jq '.[] | select(.headRefName | startswith("release-please--branches--develop")) | .number' \

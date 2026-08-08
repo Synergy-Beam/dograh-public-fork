@@ -2,7 +2,7 @@ name: Pre-PR drift check
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - "api/**"
       - "ui/**"

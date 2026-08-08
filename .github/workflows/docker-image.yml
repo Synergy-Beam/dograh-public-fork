@@ -122,7 +122,7 @@ jobs:
         with:
           payload: |
             {
-              "text": "✅ Dograh images ${{ needs.prepare.outputs.version }} built and pushed to Harbor by ${{ github.actor }} (${{ github.ref_name }}). Deploy them with the 'Deploy to VM' workflow."
+              "text": "✅ Dograh images ${{ needs.prepare.outputs.version }} built and pushed to Harbor by ${{ github.actor }} (${{ github.ref_name }}). Deploy them via Komodo."
             }
 
       - name: Slack failure

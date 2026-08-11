@@ -19,7 +19,7 @@ concurrency:
 jobs:
   drift-check:
     if: ${{ !startsWith(github.head_ref, 'release-please--') }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, debian-12]
     timeout-minutes: 25
     steps:
       - name: Checkout repo (with pipecat submodule)

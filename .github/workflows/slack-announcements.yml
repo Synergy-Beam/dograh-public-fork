@@ -6,7 +6,7 @@ on:
 
 jobs:
   notify-slack:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, debian-12]
     steps:
       - name: Check if announcement
         id: check

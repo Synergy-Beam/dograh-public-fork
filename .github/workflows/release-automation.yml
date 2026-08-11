@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   release-please:
-    runs-on: [self-hosted, debian-12]
+    runs-on: [ debian-12]
     steps:
       - name: Run release-please
         id: rp

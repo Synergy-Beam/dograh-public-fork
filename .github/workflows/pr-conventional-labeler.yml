@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   label:
-    runs-on: [self-hosted, debian-12]
+    runs-on: [ debian-12]
     steps:
       - uses: actions/github-script@v7
         with:

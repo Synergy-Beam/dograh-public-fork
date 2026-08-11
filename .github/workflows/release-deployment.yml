@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: [self-hosted, node-runner]
+    runs-on: [ node-runner]
     environment: production
     steps:
       - name: Checkout code

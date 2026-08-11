@@ -16,7 +16,7 @@ concurrency:
 jobs:
   pytest:
     if: ${{ !startsWith(github.head_ref, 'release-please--') }}
-    runs-on: [self-hosted, node-runner]
+    runs-on: [ node-runner]
     timeout-minutes: 30
 
     services:

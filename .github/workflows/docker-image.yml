@@ -26,7 +26,7 @@ env:
 
 jobs:
   prepare:
-    runs-on: [ debian-12]
+    runs-on: debian-12
     outputs:
       short_sha: ${{ steps.tags.outputs.short_sha }}
       version: ${{ steps.tags.outputs.version }}
@@ -61,7 +61,7 @@ jobs:
             context: .
     # Self-hosted Debian 12 runner. linux/amd64 only: the Rocky Linux VM this
     # stack deploys to is amd64, so no arm64/QEMU matrix leg is needed here.
-    runs-on: [ debian-12]
+    runs-on: debian-12
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -112,7 +112,7 @@ jobs:
       - prepare
       - build
     if: always()
-    runs-on: [ debian-12]
+    runs-on: debian-12
     steps:
       - name: Slack success
         if: needs.build.result == 'success'

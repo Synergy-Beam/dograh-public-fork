@@ -111,7 +111,6 @@ jobs:
     needs:
       - prepare
       - build
-    if: always()
     runs-on: debian-12
     steps:
       - name: Slack success

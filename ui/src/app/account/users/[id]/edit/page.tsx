@@ -6,10 +6,9 @@ import { useEffect, useState } from "react";
 
 import {
   getPasswordPolicyApiV1AuthPasswordPolicyGet,
-  updateUserApiV1SuperuserUsersUserIdPatch,
+  updateOrganizationUserApiV1UserUsersUserIdPatch,
 } from "@/client/sdk.gen";
 import type { PasswordPolicyRule } from "@/client/types.gen";
-import { RequireSuperuser } from "@/components/auth/RequireSuperuser";
 import { toastError } from "@/components/toasts/error/error-toast";
 import type {
   InvalidField,
@@ -90,7 +89,7 @@ export default function EditUserPage() {
     setInvalidField(null);
     setSaving(true);
     try {
-      const response = await updateUserApiV1SuperuserUsersUserIdPatch({
+      const response = await updateOrganizationUserApiV1UserUsersUserIdPatch({
         path: { user_id: userId },
         body: {
           first_name: values.firstName.trim(),
@@ -116,34 +115,32 @@ export default function EditUserPage() {
   };
 
   return (
-    <RequireSuperuser>
-      <div className="container mx-auto px-4 py-8 max-w-2xl space-y-2">
-        <div className="flex flex-col items-start gap-2 pl-1">
-          <div className="flex items-center gap-3">
-            <button
-              className=" cursor-pointer"
-              onClick={() => router.push("/account/users")}
-            >
-              <ArrowLeft width={23} height={23} />
-            </button>
-            <h1 className="text-2xl font-semibold leading-0">Edit User</h1>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Update user account details
-          </p>
+    <div className="container mx-auto px-4 py-8 max-w-2xl space-y-2">
+      <div className="flex flex-col items-start gap-2 pl-1">
+        <div className="flex items-center gap-3">
+          <button
+            className=" cursor-pointer"
+            onClick={() => router.push("/account/users")}
+          >
+            <ArrowLeft width={23} height={23} />
+          </button>
+          <h1 className="text-2xl font-semibold leading-0">Edit User</h1>
         </div>
-
-        <UserFormCard
-          mode="edit"
-          values={values}
-          onChange={handleChange}
-          invalidField={invalidField}
-          rules={rules}
-          onSubmit={handleSubmit}
-          saving={saving}
-          email={email}
-        />
+        <p className="text-sm text-muted-foreground">
+          Update user account details
+        </p>
       </div>
-    </RequireSuperuser>
+
+      <UserFormCard
+        mode="edit"
+        values={values}
+        onChange={handleChange}
+        invalidField={invalidField}
+        rules={rules}
+        onSubmit={handleSubmit}
+        saving={saving}
+        email={email}
+      />
+    </div>
   );
 }

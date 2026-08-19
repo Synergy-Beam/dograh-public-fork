@@ -5,11 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import {
-  createUserApiV1SuperuserUsersPost,
+  createOrganizationUserApiV1UserUsersPost,
   getPasswordPolicyApiV1AuthPasswordPolicyGet,
 } from "@/client/sdk.gen";
 import type { PasswordPolicyRule } from "@/client/types.gen";
-import { RequireSuperuser } from "@/components/auth/RequireSuperuser";
 import { toastError } from "@/components/toasts/error/error-toast";
 import type {
   InvalidField,
@@ -88,7 +87,7 @@ export default function CreateUserPage() {
     setInvalidField(null);
     setSaving(true);
     try {
-      const response = await createUserApiV1SuperuserUsersPost({
+      const response = await createOrganizationUserApiV1UserUsersPost({
         body: {
           email: `${values.username.trim()}@${currentOrganization}`,
           first_name: values.firstName.trim(),
@@ -114,34 +113,32 @@ export default function CreateUserPage() {
   };
 
   return (
-    <RequireSuperuser>
-      <div className="container mx-auto px-4 py-8 max-w-2xl space-y-2">
-        <div className="flex flex-col items-start gap-2 pl-1">
-          <div className="flex items-center gap-3">
-            <button
-              className=" cursor-pointer"
-              onClick={() => router.push("/account/users")}
-            >
-              <ArrowLeft width={23} height={23} />
-            </button>
-            <h1 className="text-2xl font-semibold leading-0">Create User</h1>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Create a new user account
-          </p>
+    <div className="container mx-auto px-4 py-8 max-w-2xl space-y-2">
+      <div className="flex flex-col items-start gap-2 pl-1">
+        <div className="flex items-center gap-3">
+          <button
+            className=" cursor-pointer"
+            onClick={() => router.push("/account/users")}
+          >
+            <ArrowLeft width={23} height={23} />
+          </button>
+          <h1 className="text-2xl font-semibold leading-0">Create User</h1>
         </div>
-
-        <UserFormCard
-          mode="create"
-          values={values}
-          onChange={handleChange}
-          invalidField={invalidField}
-          rules={rules}
-          onSubmit={handleSubmit}
-          saving={saving}
-          currentOrganization={currentOrganization}
-        />
+        <p className="text-sm text-muted-foreground">
+          Create a new user account
+        </p>
       </div>
-    </RequireSuperuser>
+
+      <UserFormCard
+        mode="create"
+        values={values}
+        onChange={handleChange}
+        invalidField={invalidField}
+        rules={rules}
+        onSubmit={handleSubmit}
+        saving={saving}
+        currentOrganization={currentOrganization}
+      />
+    </div>
   );
 }

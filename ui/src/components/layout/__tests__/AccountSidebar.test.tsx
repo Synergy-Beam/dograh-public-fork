@@ -1,9 +1,9 @@
 /**
  * The Account Settings sidebar.
  *
- * User Management is global-admin only. As with the account popover, the backend
- * gates the routes behind it (get_superuser), so this is about not showing people
- * a door they cannot open.
+ * User Management is open to every organization user — it is backed by the
+ * org-scoped /user/users endpoints, not the global-admin /superuser ones — so
+ * the item shows regardless of role.
  *
  * The shadcn primitives are flattened to plain elements — the component under
  * test is the nav list, not the sidebar chrome.
@@ -78,10 +78,10 @@ describe("AccountSidebar", () => {
     expect(screen.getByText("v1.42.0")).toBeDefined();
   });
 
-  it("hides User Management from a non-admin", () => {
+  it("shows User Management to a non-admin", () => {
     setup({ isSuperuser: false });
 
-    expect(screen.queryByText("User Management")).toBeNull();
+    expect(screen.getByText("User Management")).toBeDefined();
   });
 
   it("shows User Management to a global admin", () => {
@@ -91,7 +91,7 @@ describe("AccountSidebar", () => {
   });
 
   it("links My Profile and User Management at their routes", () => {
-    setup({ isSuperuser: true });
+    setup({ isSuperuser: false });
 
     expect(screen.getByText("Profile").closest("a")?.getAttribute("href")).toBe(
       "/account/profile"

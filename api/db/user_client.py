@@ -8,7 +8,12 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.future import select
 
 from api.db.base_client import BaseDBClient
-from api.db.models import OrganizationModel, UserConfigurationModel, UserModel
+from api.db.models import (
+    OrganizationModel,
+    UserConfigurationModel,
+    UserModel,
+    organization_users_association,
+)
 from api.enums import UserConfigurationKey
 from api.schemas.ai_model_configuration import EffectiveAIModelConfiguration
 
@@ -349,6 +354,47 @@ class UserClient(BaseDBClient):
                     }
                 )
             return rows, total_count
+
+    async def list_users_for_organization(
+        self,
+        organization_id: int,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[UserModel], int]:
+        """Paginated members of one organization, for org-level User Management.
+
+        Membership is the organization_users association, not
+        selected_organization_id — someone belonging to several workspaces is
+        still this organization's user while another one is selected.
+
+        Global admins are excluded unconditionally: the deployment account is
+        not an organization user and must be neither listed nor reachable from
+        the org-facing screen.
+        """
+        async with self.async_session() as session:
+            base = (
+                select(UserModel)
+                .join(
+                    organization_users_association,
+                    organization_users_association.c.user_id == UserModel.id,
+                )
+                .where(
+                    organization_users_association.c.organization_id
+                    == organization_id,
+                    UserModel.is_superuser.is_(False),
+                )
+            )
+
+            total_count = (
+                await session.execute(base.with_only_columns(func.count(UserModel.id)))
+            ).scalar() or 0
+
+            result = await session.execute(
+                # Newest first, so an account just created through User
+                # Management is on the first page.
+                base.order_by(UserModel.id.desc()).limit(limit).offset(offset)
+            )
+            return list(result.scalars().all()), total_count
 
     async def update_user_names(
         self, user_id: int, first_name: str | None, last_name: str | None

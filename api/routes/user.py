@@ -1,9 +1,9 @@
 from datetime import datetime, timedelta
 from typing import List, Literal, Optional, TypedDict, Union
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from loguru import logger
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, EmailStr, Field, ValidationError, field_validator
 
 from api.constants import AUTH_PROVIDER
 from api.db import db_client
@@ -12,6 +12,7 @@ from api.db.models import (
 )
 from api.schemas.onboarding_state import OnboardingState, OnboardingStateUpdate
 from api.schemas.user_profile import (
+    MAX_NAME_LENGTH,
     ChangePasswordRequest,
     ProfileResponse,
     ProfileUpdateRequest,
@@ -20,7 +21,15 @@ from api.schemas.workflow_configurations import (
     WorkflowConfigurationDefaults,
     get_default_workflow_configurations,
 )
-from api.services.auth.depends import get_user, require_local_auth
+from api.services.auth.depends import (
+    get_user,
+    get_user_with_selected_organization,
+    require_local_auth,
+)
+from api.services.auth.provisioning import (
+    organization_provider_id_for_email,
+    provision_local_user,
+)
 from api.services.configuration.ai_model_configuration import (
     convert_legacy_ai_model_configuration_to_v2,
     get_resolved_ai_model_configuration,
@@ -194,6 +203,203 @@ async def change_password(
         user.id, hash_password(request.new_password)
     )
     logger.info("Password changed for user {}", user.id)
+
+
+# ---------------------------------------------------------------------------
+# Organization User Management
+#
+# The org-facing counterpart of /superuser/users: any member of an organization
+# may view, create and edit that organization's users. The /superuser endpoints
+# stay as they are — they see every user in the install; these see exactly one
+# organization, and never a global admin.
+# ---------------------------------------------------------------------------
+
+
+class OrganizationUserResponse(BaseModel):
+    id: int
+    email: Optional[str]
+    first_name: Optional[str]
+    last_name: Optional[str]
+    status: str = Field(default="active", description="User status (e.g., 'active', 'inactive')")
+    created_at: datetime
+
+
+class OrganizationUsersListResponse(BaseModel):
+    users: List[OrganizationUserResponse]
+    total_count: int
+    page: int
+    limit: int
+    total_pages: int
+
+
+class CreateOrganizationUserRequest(BaseModel):
+    email: EmailStr
+    first_name: str = Field(max_length=MAX_NAME_LENGTH)
+    last_name: str = Field(max_length=MAX_NAME_LENGTH)
+    password: str
+    status: Literal["active", "inactive"] = "active"
+
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def not_blank(cls, v: str) -> str:
+        collapsed = " ".join(v.split())
+        if not collapsed:
+            raise ValueError("must not be empty")
+        return collapsed
+
+
+class UpdateOrganizationUserRequest(BaseModel):
+    first_name: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
+    last_name: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
+    status: Optional[Literal["active", "inactive"]] = None
+    password: Optional[str] = Field(default=None, description="New password for the user")
+
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def not_blank(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
+        collapsed = " ".join(v.split())
+        if not collapsed:
+            raise ValueError("must not be empty")
+        return collapsed
+
+
+def _organization_user_response(db_user: UserModel) -> OrganizationUserResponse:
+    return OrganizationUserResponse(
+        id=db_user.id,
+        email=db_user.email,
+        first_name=db_user.first_name,
+        last_name=db_user.last_name,
+        status=db_user.status,
+        created_at=db_user.created_at,
+    )
+
+
+@router.get("/users")
+async def list_organization_users(
+    page: int = Query(1, ge=1, description="Page number (starts from 1)"),
+    limit: int = Query(50, ge=1, le=100, description="Number of items per page"),
+    user: UserModel = Depends(get_user_with_selected_organization),
+) -> OrganizationUsersListResponse:
+    """The caller's organization's users. Global admins are never listed."""
+    offset = (page - 1) * limit
+
+    users, total_count = await db_client.list_users_for_organization(
+        user.selected_organization_id, limit=limit, offset=offset
+    )
+
+    total_pages = (total_count + limit - 1) // limit  # Ceiling division
+
+    return OrganizationUsersListResponse(
+        users=[_organization_user_response(row) for row in users],
+        total_count=total_count,
+        page=page,
+        limit=limit,
+        total_pages=total_pages,
+    )
+
+
+@router.post("/users", status_code=status.HTTP_201_CREATED)
+async def create_organization_user(
+    request: CreateOrganizationUserRequest,
+    user: UserModel = Depends(get_user_with_selected_organization),
+) -> OrganizationUserResponse:
+    """Create an account in the caller's organization.
+
+    Mirrors POST /superuser/users: local auth only, no invite email — the
+    caller sets the password and hands the credentials over out of band.
+    """
+    if AUTH_PROVIDER != "local":
+        # A row with a password_hash could never be signed into, because
+        # _handle_oss_auth is unreachable under a hosted provider.
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Accounts are managed by the authentication provider in this "
+                "deployment and cannot be created here."
+            ),
+        )
+
+    # Tenant isolation. The workspace an account lands in follows from the
+    # email's mail domain (organization_provider_id_for_email), so accepting an
+    # arbitrary domain would let a member of one organization create accounts
+    # in another. The domain must resolve to the caller's own organization.
+    organization = await db_client.get_organization_by_id(
+        user.selected_organization_id
+    )
+    if (
+        organization is None
+        or organization.provider_id != organization_provider_id_for_email(request.email)
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Email domain does not belong to your organization",
+        )
+
+    if await db_client.get_user_by_email(request.email):
+        raise HTTPException(status_code=409, detail="Email already registered")
+
+    try:
+        validate_password(request.password)
+    except PasswordPolicyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    provisioned = await provision_local_user(
+        email=request.email,
+        password_hash=hash_password(request.password),
+        first_name=request.first_name,
+        last_name=request.last_name,
+        status=request.status,
+    )
+
+    logger.info(
+        "User {} created account {} in organization {}",
+        user.id,
+        request.email,
+        provisioned.organization.id,
+    )
+
+    return OrganizationUserResponse(
+        id=provisioned.user.id,
+        email=provisioned.user.email,
+        first_name=request.first_name,
+        last_name=request.last_name,
+        status=request.status,
+        created_at=provisioned.user.created_at,
+    )
+
+
+@router.patch("/users/{user_id}")
+async def update_organization_user(
+    user_id: int,
+    request: UpdateOrganizationUserRequest,
+    user: UserModel = Depends(get_user_with_selected_organization),
+) -> OrganizationUserResponse:
+    """Update the profile, status and/or password of a user in the caller's org."""
+    db_user = await db_client.get_user_by_id(user_id)
+    is_member = db_user is not None and await db_client.is_user_member_of_organization(
+        user_id, user.selected_organization_id
+    )
+    if db_user is None or not is_member or db_user.is_superuser:
+        # One answer for all three cases, so a global admin's account is
+        # indistinguishable from a row that does not exist.
+        raise HTTPException(status_code=404, detail="User not found")
+
+    update_data = request.model_dump(exclude_unset=True)
+
+    password = update_data.pop("password", None)
+    if password:
+        try:
+            validate_password(password)
+        except PasswordPolicyError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        update_data["password_hash"] = hash_password(password)
+
+    if update_data:
+        db_user = await db_client.update_user(user_id, update_data)
+
+    return _organization_user_response(db_user)
 
 
 class UserConfigurationRequestResponseSchema(BaseModel):

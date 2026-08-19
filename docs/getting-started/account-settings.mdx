@@ -11,7 +11,7 @@ Click your initials. The popover shows the email you sign in with, then:
 
 | Entry | What it does |
 |---|---|
-| **Account Settings** | Opens your profile and, for global admins, user management |
+| **Account Settings** | Opens your profile and your workspace's user management |
 | **Platform Settings** | Organization-wide configuration. Only global admins see this |
 | **Sign out** | Ends your session |
 
@@ -23,7 +23,7 @@ Not seeing **Platform Settings**? It is limited to global admins. See [Global ad
 
 ## Account Settings
 
-**Account Settings** replaces the sidebar with its own, holding **Profile** and — for global admins — **User Management**. **Back Workflow** at the top returns you to the app.
+**Account Settings** replaces the sidebar with its own, holding **Profile** and **User Management**. **Back Workflow** at the top returns you to the app.
 
 ### Profile
 
@@ -43,8 +43,18 @@ Fill in **New Password** and **Confirm Password** identically. If they differ yo
 No **Change Password** section? Then your install delegates sign-in to a hosted provider, which owns your password. Use **Sign-in & security** in the account menu instead — it opens that provider's own page.
 </Note>
 
+## User Management
+
+**User Management** lists your workspace's users — username, first and last name, and an `active` / `inactive` status badge — with an **Edit** button per row and a **Create User** button above the table. It is open to every member of the workspace, not only admins.
+
+Creating a user asks for a username (you type the local part; the install's domain is appended for you), first and last name, a status, and a password. The password has to satisfy the same **Password must contain** checklist as your own. Editing works the same way, except the username is fixed and the password fields can be left blank to keep the current one.
+
+Status is what controls access: an `active` user can sign in and work, an `inactive` user is suspended and cannot sign in. There is no way to delete a user here — set them `inactive` instead.
+
+The install's [global admin](/deployment/global-admin) account never appears in this list and cannot be edited from it.
+
 ## Adding people
 
-There is no self-service sign-up. A global admin creates accounts, then passes on the email and password directly.
+There is no self-service sign-up. Any member of the workspace creates accounts from **User Management**, then passes on the email and password directly.
 
 Everyone whose email shares a domain lands in the same workspace and sees the same agents, phone numbers and recordings — see [Organizations and email domains](/deployment/authentication#organizations-and-email-domains).

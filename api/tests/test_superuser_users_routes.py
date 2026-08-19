@@ -60,12 +60,15 @@ def fake_db(monkeypatch):
 
 @pytest.fixture
 def fake_provision(monkeypatch, fake_db):
-    async def _provision(*, email, password_hash, first_name=None, last_name=None):
+    async def _provision(
+        *, email, password_hash, first_name=None, last_name=None, status="active"
+    ):
         fake_db.provisioned_with = {
             "email": email,
             "password_hash": password_hash,
             "first_name": first_name,
             "last_name": last_name,
+            "status": status,
         }
         domain = email.rpartition("@")[2].lower()
         return SimpleNamespace(

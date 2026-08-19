@@ -49,7 +49,7 @@ class _FakeDBClient:
         return None
 
     async def create_user_with_email(
-        self, email, password_hash, first_name=None, last_name=None
+        self, email, password_hash, first_name=None, last_name=None, status="active"
     ):
         self.calls.append("create_user_with_email")
         assert password_hash.startswith("$2"), "password must arrive hashed"
@@ -61,6 +61,7 @@ class _FakeDBClient:
             is_superuser=False,
             first_name=first_name,
             last_name=last_name,
+            status=status,
         )
 
     async def get_or_create_organization_by_provider_id(self, org_provider_id, user_id):

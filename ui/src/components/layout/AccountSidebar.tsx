@@ -38,12 +38,9 @@ type AccountNavItem = {
 // "Profile" per the design, even though the page it opens is headed "My Profile".
 const ACCOUNT_NAV_ITEMS: AccountNavItem[] = [
   { title: "Profile", url: "/account/profile", icon: User },
-  {
-    title: "User Management",
-    url: "/account/users",
-    icon: Users,
-    // adminOnly: true
-  },
+  // User Management is deliberately not adminOnly: every organization user may
+  // view, create and edit their organization's users (backed by /user/users).
+  { title: "User Management", url: "/account/users", icon: Users },
 ];
 
 export function AccountSidebar() {

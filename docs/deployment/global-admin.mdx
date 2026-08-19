@@ -3,7 +3,9 @@ title: "Global admin"
 description: "How a self-hosted Dograh install gets its first global admin, and how to grant the role later"
 ---
 
-A **global admin** is a user with `is_superuser` set. The role unlocks Platform Settings and User Management in the account menu, plus a handful of cross-organization backend capabilities: listing every workflow run in the install, and reading recordings belonging to any organization.
+A **global admin** is a user with `is_superuser` set. The role unlocks Platform Settings in the account menu, plus a handful of cross-organization backend capabilities: managing every user in the install (not just one workspace's), listing every workflow run, and reading recordings belonging to any organization.
+
+The global admin account is deliberately invisible to ordinary users: it does not appear in the User Management list and cannot be edited from there.
 
 There is no way to grant the role from the UI — that is deliberate, since it hands over cross-tenant data access. Use one of the three routes below.
 
@@ -13,7 +15,7 @@ Everything on this page applies to `AUTH_PROVIDER=local` (the default). Under St
 
 ## There is no self-service sign-up
 
-The sign-up page has been removed. People do not create their own accounts: a global admin creates them from **Account Settings → User Management**, then passes on the email and password.
+The sign-up page has been removed. People do not create their own accounts: an existing member of the workspace creates them from **Account Settings → User Management**, then passes on the email and password.
 
 That leaves the chicken-and-egg problem of the *first* admin, which the two sections below solve — provision one at deploy time from `BRAND_ID`, or create one from the command line.
 

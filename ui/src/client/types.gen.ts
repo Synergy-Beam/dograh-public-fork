@@ -1507,6 +1507,32 @@ export type CreateFolderRequest = {
 };
 
 /**
+ * CreateOrganizationUserRequest
+ */
+export type CreateOrganizationUserRequest = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
+    /**
+     * Password
+     */
+    password: string;
+    /**
+     * Status
+     */
+    status?: 'active' | 'inactive';
+};
+
+/**
  * CreateServiceKeyRequest
  */
 export type CreateServiceKeyRequest = {
@@ -4360,6 +4386,64 @@ export type OrganizationPreferences = {
 };
 
 /**
+ * OrganizationUserResponse
+ */
+export type OrganizationUserResponse = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Email
+     */
+    email: string | null;
+    /**
+     * First Name
+     */
+    first_name: string | null;
+    /**
+     * Last Name
+     */
+    last_name: string | null;
+    /**
+     * Status
+     *
+     * User status (e.g., 'active', 'inactive')
+     */
+    status?: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * OrganizationUsersListResponse
+ */
+export type OrganizationUsersListResponse = {
+    /**
+     * Users
+     */
+    users: Array<OrganizationUserResponse>;
+    /**
+     * Total Count
+     */
+    total_count: number;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Limit
+     */
+    limit: number;
+    /**
+     * Total Pages
+     */
+    total_pages: number;
+};
+
+/**
  * PasswordPolicyResponse
  *
  * Serves api/utils/password_policy's rules so the UI checklist is generated
@@ -6656,6 +6740,30 @@ export type UpdateFolderRequest = {
 };
 
 /**
+ * UpdateOrganizationUserRequest
+ */
+export type UpdateOrganizationUserRequest = {
+    /**
+     * First Name
+     */
+    first_name?: string | null;
+    /**
+     * Last Name
+     */
+    last_name?: string | null;
+    /**
+     * Status
+     */
+    status?: 'active' | 'inactive' | null;
+    /**
+     * Password
+     *
+     * New password for the user
+     */
+    password?: string | null;
+};
+
+/**
  * UpdateToolRequest
  *
  * Request schema for updating a reusable tool.
@@ -6727,6 +6835,34 @@ export type UpdateUserRequest = {
      * New email for the user
      */
     email?: string | null;
+};
+
+/**
+ * UpdateUserResponse
+ */
+export type UpdateUserResponse = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Email
+     */
+    email: string | null;
+    /**
+     * First Name
+     */
+    first_name: string | null;
+    /**
+     * Last Name
+     */
+    last_name: string | null;
+    /**
+     * Status
+     *
+     * User status (e.g., 'active', 'inactive')
+     */
+    status?: string;
 };
 
 /**
@@ -8566,7 +8702,7 @@ export type UpdateUserApiV1SuperuserUsersUserIdPatchResponses = {
     /**
      * Successful Response
      */
-    200: SuperuserUserResponse;
+    200: UpdateUserResponse;
 };
 
 export type UpdateUserApiV1SuperuserUsersUserIdPatchResponse = UpdateUserApiV1SuperuserUsersUserIdPatchResponses[keyof UpdateUserApiV1SuperuserUsersUserIdPatchResponses];
@@ -9989,6 +10125,141 @@ export type ChangePasswordApiV1UserPasswordPostResponses = {
 };
 
 export type ChangePasswordApiV1UserPasswordPostResponse = ChangePasswordApiV1UserPasswordPostResponses[keyof ChangePasswordApiV1UserPasswordPostResponses];
+
+export type ListOrganizationUsersApiV1UserUsersGetData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page
+         *
+         * Page number (starts from 1)
+         */
+        page?: number;
+        /**
+         * Limit
+         *
+         * Number of items per page
+         */
+        limit?: number;
+    };
+    url: '/api/v1/user/users';
+};
+
+export type ListOrganizationUsersApiV1UserUsersGetErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListOrganizationUsersApiV1UserUsersGetError = ListOrganizationUsersApiV1UserUsersGetErrors[keyof ListOrganizationUsersApiV1UserUsersGetErrors];
+
+export type ListOrganizationUsersApiV1UserUsersGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrganizationUsersListResponse;
+};
+
+export type ListOrganizationUsersApiV1UserUsersGetResponse = ListOrganizationUsersApiV1UserUsersGetResponses[keyof ListOrganizationUsersApiV1UserUsersGetResponses];
+
+export type CreateOrganizationUserApiV1UserUsersPostData = {
+    body: CreateOrganizationUserRequest;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/users';
+};
+
+export type CreateOrganizationUserApiV1UserUsersPostErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateOrganizationUserApiV1UserUsersPostError = CreateOrganizationUserApiV1UserUsersPostErrors[keyof CreateOrganizationUserApiV1UserUsersPostErrors];
+
+export type CreateOrganizationUserApiV1UserUsersPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: OrganizationUserResponse;
+};
+
+export type CreateOrganizationUserApiV1UserUsersPostResponse = CreateOrganizationUserApiV1UserUsersPostResponses[keyof CreateOrganizationUserApiV1UserUsersPostResponses];
+
+export type UpdateOrganizationUserApiV1UserUsersUserIdPatchData = {
+    body: UpdateOrganizationUserRequest;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: number;
+    };
+    query?: never;
+    url: '/api/v1/user/users/{user_id}';
+};
+
+export type UpdateOrganizationUserApiV1UserUsersUserIdPatchErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateOrganizationUserApiV1UserUsersUserIdPatchError = UpdateOrganizationUserApiV1UserUsersUserIdPatchErrors[keyof UpdateOrganizationUserApiV1UserUsersUserIdPatchErrors];
+
+export type UpdateOrganizationUserApiV1UserUsersUserIdPatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrganizationUserResponse;
+};
+
+export type UpdateOrganizationUserApiV1UserUsersUserIdPatchResponse = UpdateOrganizationUserApiV1UserUsersUserIdPatchResponses[keyof UpdateOrganizationUserApiV1UserUsersUserIdPatchResponses];
 
 export type GetUserConfigurationsApiV1UserConfigurationsUserGetData = {
     body?: never;

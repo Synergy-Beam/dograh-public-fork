@@ -18,6 +18,7 @@ async def test_get_user_initializes_hosted_mps_billing_for_new_org(monkeypatch):
         email=None,
         provider_id="stack-user-1",
         selected_organization_id=None,
+        status="active",
     )
     organization = SimpleNamespace(id=42, provider_id="team-1")
     existing_config = SimpleNamespace(llm=object(), tts=None, stt=None)
